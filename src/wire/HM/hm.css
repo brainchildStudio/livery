@@ -1,0 +1,445 @@
+.hm-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 28px;
+  background: rgba(242, 184, 75, 0.09);
+  border-bottom: 1px solid rgba(242, 184, 75, 0.28);
+  color: #f3d9a3;
+  font-size: 13px;
+}
+.hm-banner i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+  flex: none;
+}
+.hm-banner p {
+  flex: 1;
+}
+.hm-banner b {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.hm-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 52px 28px 64px;
+}
+.hm-head h1 {
+  margin-top: 14px;
+  font-size: 46px;
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.hm-sub {
+  margin-top: 18px;
+  color: var(--tx2);
+  font-size: 16px;
+}
+.hm-h2 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hm-n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--p3);
+  color: var(--tx2);
+  font: 500 12px / 1 var(--fm);
+}
+
+.hm-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 24px;
+  margin-top: 36px;
+  align-items: start;
+}
+
+/* 새 브랜드 */
+.hm-new {
+  padding: 26px 26px 24px;
+  border: 1px solid var(--ln);
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--p2), var(--p1));
+  box-shadow: 0 30px 80px -40px rgba(116, 136, 255, 0.35);
+}
+.hm-new form {
+  margin-top: 20px;
+  display: grid;
+  gap: 18px;
+}
+.hm-field {
+  position: relative;
+  display: grid;
+  gap: 8px;
+}
+.hm-field label,
+.hm-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--tx2);
+}
+.hm-label small {
+  margin-left: 6px;
+  color: var(--tx3);
+  font-weight: 400;
+}
+.hm-field input,
+.hm-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--ln2);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--tx);
+  font: 400 15px / 1.5 var(--f);
+  letter-spacing: -0.01em;
+  resize: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.hm-field input::placeholder,
+.hm-field textarea::placeholder {
+  color: var(--tx3);
+}
+.hm-field input:focus,
+.hm-field textarea:focus {
+  outline: none;
+  border-color: var(--ac);
+  box-shadow: 0 0 0 3px var(--acs);
+}
+.hm-count {
+  position: absolute;
+  right: 12px;
+  bottom: 9px;
+  font: 400 11px / 1 var(--fm);
+  color: var(--tx3);
+}
+.hm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hm-chip {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--ln2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tx2);
+  font: 500 13px / 1 var(--f);
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.hm-chip:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  color: var(--tx);
+}
+.hm-chip.on {
+  border-color: var(--ac);
+  background: var(--acs);
+  color: var(--ac2);
+}
+.hm-submit {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 4px;
+}
+.hm-submit .hsg-btn {
+  height: 46px;
+  padding: 0 28px;
+  font-size: 15px;
+}
+.hm-hint {
+  color: var(--tx3);
+  font-size: 12.5px;
+}
+.hm-hint.warn {
+  color: var(--warn);
+}
+
+/* 이 기기 브랜드 */
+.hm-saved-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 4px 14px;
+}
+.hm-local {
+  color: var(--tx3);
+  font-size: 12px;
+}
+.hm-list {
+  border: 1px solid var(--ln);
+  border-radius: 18px;
+  background: var(--p1);
+  overflow: hidden;
+}
+.hm-list li + li {
+  border-top: 1px solid var(--ln);
+}
+.hm-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto 24px;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  transition: background 0.15s;
+}
+.hm-row:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+.hm-row:hover .hm-row-go {
+  color: var(--ac2);
+  transform: translateX(2px);
+}
+.hm-row-tile {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 18px -8px rgba(0, 0, 0, 0.7);
+}
+.hm-row-txt {
+  display: grid;
+  min-width: 0;
+}
+.hm-row-txt strong {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.hm-row-txt span {
+  color: var(--tx2);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-row-when {
+  display: grid;
+  justify-items: end;
+  color: var(--tx2);
+  font-size: 13px;
+}
+.hm-row-when small {
+  color: var(--tx3);
+  font-size: 11px;
+}
+.hm-row-go {
+  color: var(--tx3);
+  transition: color 0.15s, transform 0.15s;
+}
+.hm-empty {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 154px;
+  padding: 26px 28px;
+  border: 1px dashed var(--ln2);
+  border-radius: 18px;
+  color: var(--tx2);
+}
+.hm-empty p {
+  display: grid;
+  gap: 4px;
+  font-size: 13.5px;
+}
+.hm-empty b {
+  color: var(--tx);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* 예시 */
+.hm-right {
+  display: grid;
+  gap: 30px;
+}
+.hm-ex {
+  margin-top: 44px;
+}
+.hm-right .hm-ex {
+  margin-top: 0;
+}
+.hm-right .hm-ex-list {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.hm-right .hm-ex-note,
+.hm-right .hm-ex-info em {
+  display: none;
+}
+.hm-right .hm-ex-card {
+  grid-template-columns: 64px minmax(0, 1fr);
+  padding: 8px 12px 8px 8px;
+  border-radius: 16px;
+}
+.hm-right .hm-ex-tile {
+  border-radius: 10px;
+}
+.hm-grid.first {
+  align-items: stretch;
+}
+.hm-grid.first .hm-saved {
+  display: flex;
+  flex-direction: column;
+}
+.hm-grid.first .hm-empty {
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+}
+.hm-ex-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px 14px;
+}
+.hm-tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--acs);
+  color: var(--ac2);
+  font: 500 11px / 1.4 var(--fm);
+  letter-spacing: 0.04em;
+}
+.hm-ex-note {
+  margin-left: auto;
+  color: var(--tx3);
+  font-size: 12.5px;
+}
+.hm-ex-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.hm-ex-card {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border: 1px solid var(--ln);
+  border-radius: 18px;
+  background: var(--p1);
+  transition: border-color 0.15s, background 0.15s, transform 0.2s;
+}
+.hm-ex-card:hover {
+  border-color: var(--ln2);
+  background: var(--p2);
+  transform: translateY(-2px);
+}
+.hm-ex-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.hm-ex-tile svg {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+}
+.hm-ex-floor {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 10%;
+  height: 8%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  filter: blur(4px);
+}
+.hm-ex-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.hm-ex-info strong {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.hm-ex-info span {
+  color: var(--tx2);
+  font-size: 13px;
+}
+.hm-ex-info em {
+  margin-top: 6px;
+  font: 500 11px / 1 var(--fm);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  color: var(--ac2);
+}
+
+/* 처음: 예시가 가장 큼 */
+.hm-ex.big .hm-ex-card {
+  grid-template-columns: 1fr;
+  gap: 14px;
+  padding: 14px 14px 18px;
+  border-radius: 22px;
+}
+.hm-ex.big .hm-ex-tile {
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+}
+.hm-ex.big .hm-ex-info {
+  padding: 0 4px;
+}
+.hm-ex.big .hm-ex-info strong {
+  font-size: 18px;
+}
+
+@media (max-width: 1000px) {
+  .hm-grid {
+    grid-template-columns: 1fr;
+  }
+  .hm-ex-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .hm-main {
+    padding: 32px 16px 48px;
+  }
+  .hm-head h1 {
+    font-size: 36px;
+  }
+  .hm-banner {
+    padding: 10px 16px;
+    flex-wrap: wrap;
+  }
+  .hm-row {
+    grid-template-columns: 48px minmax(0, 1fr) 20px;
+  }
+  .hm-row-when {
+    display: none;
+  }
+  .hm-ex-note {
+    display: none;
+  }
+  .hm-submit {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

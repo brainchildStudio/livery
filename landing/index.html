@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livery - Your AI draws the mark. Livery makes the kit.</title>
+<meta name="description" content="Livery turns one sentence into a launch-ready brand kit: 3D app icon, favicon, share card and guide.">
+<link rel="icon" href="img/livery-favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/livery-fav32.png" type="image/png" sizes="32x32">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Livery">
+<meta property="og:url" content="https://livery.brainchild.studio">
+<meta property="og:title" content="Livery - Your AI draws the mark. Livery makes the kit.">
+<meta property="og:description" content="Livery turns one sentence into a launch-ready brand kit: 3D app icon, favicon, share card and guide.">
+<meta property="og:image" content="https://livery.brainchild.studio/img/livery-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Livery - Your AI draws the mark. Livery makes the kit.">
+<meta name="twitter:description" content="Livery turns one sentence into a launch-ready brand kit: 3D app icon, favicon, share card and guide.">
+<meta name="twitter:image" content="https://livery.brainchild.studio/img/livery-og.png">
+<link rel="canonical" href="https://livery.brainchild.studio">
+<link rel="apple-touch-icon" href="img/livery-touch.png">
+<style>
+@font-face{font-family:"Pretendard";src:url("fonts/PretendardSubset.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist";src:url("fonts/geist.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url("fonts/geist-mono-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --f:"Geist","Pretendard",system-ui,sans-serif;--fm:"Geist Mono","Pretendard",ui-monospace,monospace;
+  --bg:#121110;--ink:#f3efee;--ink2:#aaa3a2;--ink3:#7a7473;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.17);
+  --c1:#e4489b;--c2:#ffa6d4;--c1-soft:rgba(228,72,155,.16);
+  --pill:999px;--e:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--f);color:var(--ink);background:var(--bg);line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased;font-size:16px}
+html[lang=ko] body{word-break:keep-all}
+img{display:block;max-width:100%;-webkit-user-drag:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--c1);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1200px,100% - 64px);margin-inline:auto}
+h1,h2,h3{font-weight:560;letter-spacing:-.04em;line-height:1.06}
+html[lang=ko] h1,html[lang=ko] h2,html[lang=ko] h3{font-weight:700;letter-spacing:-.035em;line-height:1.22}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:50px;padding:0 26px;border-radius:var(--pill);font-weight:600;font-size:15.5px;background:#f3efee;color:#121110;border:1px solid #f3efee;transition:opacity .2s,transform .2s}
+.btn:hover{opacity:.86}.btn:active{transform:translateY(1px)}
+.btn.soft{background:transparent;color:var(--ink);border-color:var(--line2)}.btn.soft:hover{border-color:var(--ink);opacity:1}
+.btn.sm{height:38px;padding:0 16px;font-size:14px}
+.lab{font-family:var(--fm);font-weight:600;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
+
+/* the stripe: two nested corner lines, like the mark. --n lines allowed via .stripe.six */
+.stripe{position:relative;height:var(--h,46px);width:100%}
+.stripe i{position:absolute;left:var(--o);top:0;right:0;bottom:var(--o);border-left:3px solid var(--k);border-bottom:3px solid var(--k);border-bottom-left-radius:var(--r);clip-path:inset(0 100% 0 0);transition:clip-path 1.5s var(--e) var(--dl,0s)}
+.stripe i:nth-child(1){--o:0px;--r:30px;--k:var(--c1)}
+.stripe i:nth-child(2){--o:11px;--r:19px;--k:var(--c2)}
+.stripe.in i{clip-path:inset(0 0 0 0)}
+.stripe.six{--h:92px}
+.stripe.six i:nth-child(1){--o:0px;--r:52px;--k:#de5320}.stripe.six i:nth-child(2){--o:11px;--r:41px;--k:#34c58a;--dl:.12s}.stripe.six i:nth-child(3){--o:22px;--r:30px;--k:#ffb92e;--dl:.24s}
+.stripe.six i:nth-child(4){--o:33px;--r:19px;--k:#7488ff;--dl:.36s}.stripe.six i:nth-child(5){--o:44px;--r:8px;--k:#3fd0dd;--dl:.48s}.stripe.six i:nth-child(6){--o:55px;--r:0px;--k:#e4489b;--dl:.6s}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:28px;padding:12px max(32px,(100% - 1200px)/2);background:rgba(18,17,16,.74);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:650;font-size:19px;letter-spacing:-.02em}.logo img{width:24px;height:24px}
+.nav nav{display:flex;gap:26px;margin-left:auto;font-size:14.5px;color:var(--ink2)}.nav nav a:hover{color:var(--ink)}
+.lang{display:flex;border:1px solid var(--line);border-radius:var(--pill);padding:2px}
+.lang button{height:28px;padding:0 11px;border-radius:var(--pill);font-family:var(--fm);font-size:12px;font-weight:600;color:var(--ink3)}
+.lang button[aria-pressed=true]{background:rgba(255,255,255,.1);color:var(--ink)}
+
+/* hero */
+.hero{padding:44px 0 40px;text-align:center;position:relative}
+.hero::before{content:"";position:absolute;left:50%;top:380px;width:min(1100px,100%);height:520px;transform:translateX(-50%);background:radial-gradient(closest-side,var(--gl,rgba(228,72,155,.18)),transparent 74%);transition:background .8s;pointer-events:none}
+.flow{display:inline-flex;gap:10px;align-items:center;font-family:var(--fm);font-size:12.5px;color:var(--ink3);margin-bottom:20px}
+.flow b{color:var(--ink);font-weight:600;padding-bottom:3px;border-bottom:3px double var(--c1)}
+.hero h1{font-size:clamp(38px,5.6vw,80px);max-width:1000px;margin:0 auto 22px;letter-spacing:-.045em}
+.hero h1 span{display:block;position:relative;width:fit-content;margin-inline:auto}
+.hero h1 span:last-child::after{content:"";position:absolute;left:0;right:0;bottom:-.1em;height:.11em;border-top:.035em solid var(--c1);border-bottom:.035em solid var(--c2);opacity:.95;transition:border-color .6s}
+html[lang=ko] .hero h1{font-size:clamp(38px,6vw,84px)}
+.hero .sub{max-width:600px;margin:0 auto 26px;color:var(--ink2);font-size:18px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.note{font-size:14px;color:var(--ink3)}
+.wall{position:relative;margin-top:40px;text-align:left}
+.say{display:flex;align-items:center;gap:14px;max-width:640px;margin:0 auto 18px;height:56px;padding:0 20px 0 12px;border-radius:var(--pill);border:1px solid var(--line2);background:rgba(0,0,0,.4);font-size:15px}
+.say svg{width:34px;height:34px;flex:none;overflow:visible}
+.say svg path{fill:none;stroke-width:6;stroke-linecap:butt}
+.say .caret{width:2px;height:18px;background:var(--c1);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.say .st{margin-left:auto;font-family:var(--fm);font-size:11px;color:var(--ink3);white-space:nowrap}
+.surfs{display:grid;grid-template-columns:300px minmax(0,1fr) 230px;grid-template-areas:"icon tab store" "icon og store";gap:16px}
+.surf{position:relative;border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.03);overflow:hidden;min-width:0}
+.surf .cap{position:absolute;left:14px;top:12px;z-index:3;font-family:var(--fm);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
+.surf .layer{position:relative;width:100%;height:100%}
+.surf .dress{position:absolute;inset:0;clip-path:inset(0 100% 0 0)}
+.surf.go .dress{animation:wipe 1.15s cubic-bezier(.65,0,.25,1) var(--d,0s) forwards}
+@keyframes wipe{to{clip-path:inset(0 0 0 0)}}
+.surf .edge{position:absolute;top:0;bottom:0;left:-12px;width:11px;z-index:4;opacity:0;border-left:3px solid var(--c1);border-right:3px solid var(--c2);pointer-events:none}
+.surf.go .edge{animation:edge 1.15s cubic-bezier(.65,0,.25,1) var(--d,0s) forwards}
+@keyframes edge{0%{left:-12px;opacity:1}92%{opacity:1}100%{left:100%;opacity:0}}
+.bare{--c1:#6c6766;--c2:#4a4645}.bare img{filter:grayscale(1) brightness(.62)}
+.s-icon{grid-area:icon;display:grid;place-items:center;min-height:300px}.s-icon .layer{display:grid;place-items:center}.s-icon img{width:88%;margin-top:14px}
+.s-tab{grid-area:tab}.s-og{grid-area:og}.s-store{grid-area:store}
+.chrome{padding:40px 16px 16px}
+.dots{display:flex;gap:6px;margin-bottom:12px}.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.14)}
+.tabr{display:flex;gap:8px;align-items:center}
+.tabx{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:10px 10px 0 0;background:#262322;font-size:13px;color:var(--ink)}
+.tabx img{width:16px;height:16px}
+.addr{height:34px;border-radius:0 10px 10px 10px;background:#262322;display:flex;align-items:center;padding:0 14px;font-family:var(--fm);font-size:11.5px;color:var(--ink3)}
+.s-og .layer{display:grid;place-items:center;padding:36px 16px 16px}.s-og img{border-radius:12px;width:100%}
+.shop{padding:44px 18px 20px;display:flex;flex-direction:column;gap:14px;height:100%}
+.shop img{width:76px;height:76px;border-radius:18px}
+.shop b{font-size:20px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
+.shop p{font-size:13px;color:var(--ink2)}
+.shop .get{margin-top:auto;height:38px;border-radius:var(--pill);display:grid;place-items:center;background:var(--c1);color:#14090f;font-weight:700;font-size:14px}
+.bare .shop .get{color:#222}
+.shop .rows{display:grid;gap:6px}.shop .rows i{display:block;height:6px;border-radius:3px;background:var(--line2)}.shop .rows i:nth-child(2){width:80%}.shop .rows i:nth-child(3){width:55%}
+
+/* bands */
+.band{padding:104px 0}
+.head{max-width:760px;margin:0 0 56px}
+.head h2{font-size:clamp(34px,4.6vw,60px);margin:14px 0 16px}
+.head p{color:var(--ink2);font-size:17.5px;max-width:620px}
+.route{position:relative;padding-left:72px}
+.route::before,.route::after{content:"";position:absolute;top:0;bottom:0;width:3px;border-radius:2px;transform-origin:top;transform:scaleY(var(--p,0))}
+.route::before{left:14px;background:var(--c1)}.route::after{left:25px;background:var(--c2)}
+.rowx{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:56px;align-items:center;padding:28px 0 56px}
+.rowx::before{content:"";position:absolute;left:-72px;top:46px;width:42px;height:3px;background:linear-gradient(var(--c1) 0 3px)}
+.rowx::after{content:attr(data-n);position:absolute;left:-72px;top:20px;font-family:var(--fm);font-size:11px;color:var(--ink3);transform:translateY(-20px)}
+.rowx h3{font-size:clamp(26px,3vw,38px);margin:10px 0 14px}
+.rowx p{color:var(--ink2);font-size:16.5px;max-width:440px}
+.vis{border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.03);padding:22px;min-width:0}
+.field{padding:13px 16px;border-radius:12px;background:rgba(0,0,0,.34);border:1px solid var(--line);font-size:15px;margin-bottom:12px}
+.who{display:flex;gap:8px;margin-bottom:14px}.who span{padding:5px 12px;border-radius:var(--pill);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--ink2)}.who span.on{border-color:var(--c1);background:var(--c1-soft);color:#ffc4e2}
+pre.code{font-family:var(--fm);font-size:12px;line-height:1.7;color:var(--ink2);background:rgba(0,0,0,.34);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:hidden;white-space:pre}pre.code b{font-weight:500;color:var(--c2)}
+.trip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.trip figure{position:relative;border-radius:14px;background:rgba(0,0,0,.34);border:1px solid var(--line);display:grid;place-items:center;aspect-ratio:1;padding:10px}
+.trip figcaption{position:absolute;left:9px;top:9px;font-family:var(--fm);font-size:10px;font-weight:600;color:var(--ink2)}
+.trip img{width:82%;margin-top:12px}.trip .px{image-rendering:pixelated;width:96px;border-radius:4px}
+.trip .fail{border-color:rgba(255,120,120,.45)}.trip .fail figcaption{color:#ff9a9a}.trip .ok{border-color:var(--c1)}.trip .ok figcaption{color:var(--c2)}
+.fix{margin-top:12px;font-size:13px;color:var(--ink2);padding:11px 13px;border-radius:12px;background:rgba(255,120,120,.07);border:1px solid rgba(255,120,120,.22)}.fix b{color:#ffb0b0;font-weight:600}
+.tree{font-family:var(--fm);font-size:13px;line-height:2;color:var(--ink2)}
+.tree b{color:var(--ink);font-weight:500}.tree s{text-decoration:none;color:var(--ink3);float:right}.tree u{text-decoration:none;color:var(--c2)}
+
+/* playground: the page takes the brand's colors */
+.play{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:16px;align-items:stretch}
+.brands{display:flex;flex-direction:column;gap:12px}
+.bt{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:center;text-align:left;padding:14px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.025);transition:border-color .3s,background .3s}
+.bt img{width:72px;height:72px;border-radius:16px}
+.bt b{display:block;font-size:19px;font-weight:650;letter-spacing:-.02em;margin-bottom:8px}
+.bt .pl{display:flex;height:8px;border-radius:4px;overflow:hidden}.bt .pl i{flex:1;background:var(--q)}
+.bt[aria-pressed=true]{border-color:var(--c1);background:var(--c1-soft)}
+.pbig{border-radius:26px;border:1px solid var(--line);background:rgba(255,255,255,.03);padding:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:24px;align-items:center;position:relative;overflow:hidden}
+.pbig::before{content:"";position:absolute;left:-10%;top:10%;width:70%;aspect-ratio:1;background:radial-gradient(closest-side,var(--gl,rgba(228,72,155,.3)),transparent 72%);transition:background .6s}
+.mat{position:relative;width:100%;aspect-ratio:1;background-repeat:no-repeat;background-size:400% 100%}
+.pr{position:relative;display:flex;flex-direction:column;gap:18px;min-width:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{height:40px;border-radius:12px;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:#f3efee;color:#121110;border-color:#f3efee}
+.pal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pal div{border-radius:10px;overflow:hidden;border:1px solid var(--line)}.pal i{display:block;height:44px;background:var(--q)}
+.pal span{display:block;padding:5px 7px;font-family:var(--fm);font-size:9.5px;color:var(--ink2);background:rgba(0,0,0,.3)}
+.og{border-radius:12px;border:1px solid var(--line)}
+.favs{display:flex;gap:12px;align-items:center}.favs .px{image-rendering:pixelated;border-radius:4px}
+
+/* editor */
+.edw{position:relative;max-width:1120px;margin:0 auto}
+.edw img{border-radius:18px;border:1px solid var(--line2);box-shadow:0 50px 100px -40px #000}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1120px;margin:40px auto 0}
+.cols div{padding-top:18px;position:relative}
+.cols div::before,.cols div::after{content:"";position:absolute;left:0;right:0;height:3px}
+.cols div::before{top:0;background:var(--c1)}.cols div::after{top:6px;background:var(--c2)}
+.cols b{font-family:var(--fm);font-size:12px;color:var(--c2);letter-spacing:.06em;text-transform:uppercase}
+.cols h3{font-size:22px;margin:8px 0 6px}.cols p{font-size:14.5px;color:var(--ink2)}
+
+/* end */
+.final{text-align:center;padding:40px 0 20px}
+.final h2{font-size:clamp(32px,4.6vw,64px);margin-bottom:16px}
+.final p{color:var(--ink2);margin-bottom:28px}
+.final .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.six{margin-top:72px}
+.slabels{display:flex;flex-wrap:wrap;gap:8px 26px;font-family:var(--fm);font-size:12px;color:var(--ink3);margin-bottom:18px}
+.slabels span{display:flex;align-items:center;gap:8px}.slabels i{width:18px;height:3px;background:var(--k)}.slabels .me{color:var(--ink)}
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:30px 0 48px;font-size:13.5px;color:var(--ink3)}
+footer .logo{font-size:16px;color:var(--ink)}footer .logo img{width:20px;height:20px}footer .sp{flex:1}
+
+.rise{opacity:0;transform:translateY(22px);transition:opacity .8s var(--e),transform .9s var(--e)}.rise.in{opacity:1;transform:none}
+@media(max-width:1000px){
+  .surfs{grid-template-columns:1fr 1fr;grid-template-areas:"icon store" "tab tab" "og og"}
+  .s-icon{min-height:260px}
+  .rowx{grid-template-columns:1fr;gap:24px}.play{grid-template-columns:1fr}.pbig{grid-template-columns:1fr}.brands{flex-direction:row}.bt{grid-template-columns:1fr;text-align:center;flex:1}.bt img{margin:auto}
+  .nav nav{display:none}.nav .lang{margin-left:auto}
+}
+@media(max-width:640px){
+  .wrap{width:min(1200px,100% - 36px)}.nav{padding:10px 18px;gap:12px}
+  .hero{padding-top:44px}.hero .sub{font-size:16.5px}.band{padding:72px 0}
+  .route{padding-left:44px}.route::before{left:6px}.route::after{left:16px}.rowx::before{left:-44px;width:24px}.rowx::after{left:-44px}
+  .surfs{gap:10px}.shop{padding:40px 12px 14px}.shop img{width:56px;height:56px}.shop b{font-size:16px}.say .st{display:none}
+  .cols{grid-template-columns:1fr}.brands{flex-direction:column}.bt{grid-template-columns:56px 1fr;text-align:left}.bt img{width:56px;height:56px;margin:0}
+  .pal{grid-template-columns:repeat(2,1fr)}.seg{grid-template-columns:repeat(4,1fr)}.seg button{font-size:12.5px;padding:0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rise{opacity:1;transform:none}.stripe i{clip-path:none}.surf .dress{clip-path:none}.route::before,.route::after{transform:none}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="#top" aria-label="Livery"><img src="img/livery-symbol.svg" alt="">Livery</a>
+  <nav aria-label="Sections"><a href="#how" data-t="n1"></a><a href="#play" data-t="n2"></a><a href="#editor" data-t="n3"></a></nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ko" aria-pressed="false">KO</button>
+  </div>
+  <a class="btn sm" href="https://app.livery.brainchild.studio" data-t="open"></a>
+</header>
+
+<main id="top">
+<section class="hero" id="hero">
+  <div class="wrap">
+    <div class="flow" data-t="flow"></div>
+    <h1 data-t="h1"></h1>
+    <p class="sub" data-t="sub"></p>
+    <div class="cta"><a class="btn" href="https://app.livery.brainchild.studio" data-t="open"></a><a class="btn soft" href="#how" data-t="cta2"></a></div>
+    <p class="note" data-t="note"></p>
+
+    <div class="wall" id="wall" aria-label="Demo">
+      <div class="say"><svg id="mark" viewBox="0 0 60 60" aria-hidden="true"></svg><span id="typed"></span><i class="caret"></i><span class="st" id="stat"></span></div>
+      <div class="surfs" id="surfs">
+        <!-- surfaces are filled by JS: bare layer + dressed layer -->
+        <div class="surf s-icon" data-k="icon" style="--d:.2s"><span class="cap" data-t="x_icon"></span><div class="layer bare"><img data-img="icon" src="img/livery-icon.png" alt=""></div><div class="layer dress"><img data-img="icon" src="img/livery-icon.png" alt=""></div><i class="edge"></i></div>
+        <div class="surf s-tab" data-k="tab" style="--d:1.2s"><span class="cap" data-t="x_tab"></span>
+          <div class="layer bare chrome"><div class="dots"><i></i><i></i><i></i></div><div class="tabr"><div class="tabx"><img data-img="fav" src="img/livery-favicon.svg" alt=""><span data-name>Livery</span></div></div><div class="addr">livery.brainchild.studio</div></div>
+          <div class="layer dress chrome"><div class="dots"><i></i><i></i><i></i></div><div class="tabr"><div class="tabx"><img data-img="fav" src="img/livery-favicon.svg" alt=""><span data-name>Livery</span></div></div><div class="addr">livery.brainchild.studio</div></div><i class="edge"></i></div>
+        <div class="surf s-og" data-k="og" style="--d:2.2s"><span class="cap" data-t="x_og"></span><div class="layer bare"><img data-img="og" src="img/livery-og.png" alt=""></div><div class="layer dress"><img data-img="og" src="img/livery-og.png" alt=""></div><i class="edge"></i></div>
+        <div class="surf s-store" data-k="store" style="--d:3.2s"><span class="cap" data-t="x_store"></span>
+          <div class="layer bare shop"><img data-img="touch" src="img/livery-touch.png" alt=""><div><b data-name>Livery</b><p data-t="x_line"></p></div><div class="rows"><i></i><i></i><i></i></div><div class="get" data-t="x_get"></div></div>
+          <div class="layer dress shop"><img data-img="touch" src="img/livery-touch.png" alt=""><div><b data-name>Livery</b><p data-t="x_line"></p></div><div class="rows"><i></i><i></i><i></i></div><div class="get" data-t="x_get"></div></div><i class="edge"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <div class="head rise"><span class="lab" data-t="h_tag"></span><h2 data-t="h_h"></h2><p data-t="h_s"></p></div>
+    <div class="route" id="route">
+      <article class="rowx rise" data-n="01">
+        <div><span class="lab" data-t="s1_l"></span><h3 data-t="s1_h"></h3><p data-t="s1_d"></p></div>
+        <div class="vis">
+          <div class="field" data-t="s1_say"></div>
+          <div class="who"><span class="on">Claude</span><span>Codex</span></div>
+          <pre class="code"><b>"id"</b>: "livery-stripes",
+<b>"strokes"</b>: [
+  { <b>"start"</b>: [22, 6],
+    <b>"ops"</b>: [["L", 22, 30],
+            ["A", 8, 8, 0, 0, 0, 30, 38]] },
+  { <b>"start"</b>: [8, 6], ... }
+]</pre>
+        </div>
+      </article>
+      <article class="rowx rise" data-n="02">
+        <div><span class="lab" data-t="s2_l"></span><h3 data-t="s2_h"></h3><p data-t="s2_d"></p></div>
+        <div class="vis">
+          <div class="trip">
+            <figure class="fail"><figcaption data-t="rv1"></figcaption><img src="img/livery-icon.png" alt=""></figure>
+            <figure class="fail"><figcaption>32px x8</figcaption><img class="px" src="img/livery-fav32.png" alt=""></figure>
+            <figure class="ok"><figcaption data-t="rv3"></figcaption><img src="img/livery-icon.png" alt=""></figure>
+          </div>
+          <div class="fix" data-t="fix"></div>
+        </div>
+      </article>
+      <article class="rowx rise" data-n="03" style="padding-bottom:0">
+        <div><span class="lab" data-t="s3_l"></span><h3 data-t="s3_h"></h3><p data-t="s3_d"></p></div>
+        <div class="vis"><div class="tree"><b>livery-brand-kit/</b><br>
+&nbsp;&nbsp;symbol/ <s>svg · png</s><br>&nbsp;&nbsp;logo/ <s>light · dark</s><br>&nbsp;&nbsp;<u>app-icon/</u> <s>3d-1024 · ios · android</s><br>&nbsp;&nbsp;web/ <s>favicon · og-1200x630</s><br>&nbsp;&nbsp;color/ <s>palette.json · css</s><br>&nbsp;&nbsp;type/ <s>Geist · Pretendard</s><br>&nbsp;&nbsp;guide/ <s>html · pdf</s><br>&nbsp;&nbsp;brand.json · README.txt</div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="play" style="padding-top:40px">
+  <div class="wrap">
+    <div class="head rise"><span class="lab" data-t="p_tag"></span><h2 data-t="p_h"></h2><p data-t="p_s"></p></div>
+    <div class="stripe" style="margin:-24px 0 32px;max-width:340px"><i></i><i></i></div>
+    <div class="play rise" id="pplay">
+      <div class="brands" id="btabs" role="group" aria-label="Brand">
+        <button type="button" class="bt" data-i="0" aria-pressed="true"><img src="img/livery-icon.png" alt=""><span><b>Livery</b><span class="pl"><i style="--q:#e4489b"></i><i style="--q:#ffa6d4"></i><i style="--q:#1a1215"></i><i style="--q:#f7f1f3"></i></span></span></button>
+        <button type="button" class="bt" data-i="1" aria-pressed="false"><img src="img/pellam-icon.png" alt=""><span><b>Pellam</b><span class="pl"><i style="--q:#9bd62c"></i><i style="--q:#e3ff8f"></i><i style="--q:#141a0c"></i><i style="--q:#f4f7ea"></i></span></span></button>
+        <button type="button" class="bt" data-i="2" aria-pressed="false"><img src="img/tidewell-icon.png" alt=""><span><b>Tidewell</b><span class="pl"><i style="--q:#3a73ff"></i><i style="--q:#9fd6ff"></i><i style="--q:#0d1426"></i><i style="--q:#eef3fb"></i></span></span></button>
+      </div>
+      <div class="pbig">
+        <div class="mat" id="mat" role="img" aria-label="Icon"></div>
+        <div class="pr">
+          <div><div class="lab" style="margin-bottom:10px" data-t="p_m"></div>
+            <div class="seg" id="mseg" role="group" aria-label="Material">
+              <button type="button" data-m="0" aria-pressed="true" data-t="m0"></button><button type="button" data-m="1" aria-pressed="false" data-t="m1"></button><button type="button" data-m="2" aria-pressed="false" data-t="m2"></button><button type="button" data-m="3" aria-pressed="false" data-t="m3"></button></div></div>
+          <div><div class="lab" style="margin-bottom:10px" data-t="p_c"></div><div class="pal" id="pal"></div></div>
+          <img class="og" id="og" src="img/livery-og.png" alt="">
+          <div class="favs"><img id="fv" src="img/livery-favicon.svg" width="40" height="40" alt="" style="border-radius:8px"><img class="px" id="f32" src="img/livery-fav32.png" width="32" height="32" alt=""><img class="px" id="f16" src="img/livery-fav32.png" width="16" height="16" alt=""></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="editor" style="padding-top:40px">
+  <div class="wrap">
+    <div class="head rise"><span class="lab" data-t="e_tag"></span><h2 data-t="e_h"></h2><p data-t="e_s"></p></div>
+    <div class="edw rise"><picture><source id="edm" media="(max-width:640px)" srcset="img/editor-m.png"><img id="edi" src="img/editor.png" alt="Livery editor" loading="lazy"></picture></div>
+    <div class="cols rise">
+      <div><b data-t="c1_l"></b><h3 data-t="c1_h"></h3><p data-t="c1_p"></p></div>
+      <div><b data-t="c2_l"></b><h3 data-t="c2_h"></h3><p data-t="c2_p"></p></div>
+      <div><b data-t="c3_l"></b><h3 data-t="c3_h"></h3><p data-t="c3_p"></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:40px;padding-bottom:0">
+  <div class="wrap">
+    <div class="final rise">
+      <h2 data-t="g_h"></h2><p data-t="g_p"></p>
+      <div class="row"><a class="btn" href="https://app.livery.brainchild.studio" data-t="open"></a><span class="btn soft" aria-disabled="true" style="opacity:.6;cursor:default" data-t="gh"></span></div>
+    </div>
+    <div class="six" aria-label="BrainChild Studio">
+      <div class="slabels"><span style="--k:#de5320"><i></i>Kiln</span><span style="--k:#62e8b0"><i></i>Harness</span><span style="--k:#ffb92e"><i></i>type-to-make</span><span style="--k:#7488ff"><i></i>Pinch</span><span style="--k:#3fd0dd"><i></i>Tech Radar</span><span style="--k:#ffdc4a"><i></i>Wedge</span><span class="me" style="--k:#e4489b"><i></i>Livery No.07</span></div>
+      <div class="stripe six"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <footer>
+      <a class="logo" href="#top"><img src="img/livery-symbol.svg" alt="">Livery</a>
+      <span data-t="f_line"></span><span class="sp"></span><span>BrainChild Studio</span><span>© 2026 BrainChild</span>
+    </footer>
+  </div>
+</section>
+</main>
+
+<script>
+const T={
+n1:["How it works","만드는 과정"],n2:["Playground","놀이터"],n3:["Editor","편집기"],
+open:["Open Livery","Livery 열기"],gh:["GitHub (MIT) · coming soon","GitHub (MIT) · 곧 공개"],
+flow:["Sentence <span>→</span> AI <span>→</span> <b>Livery</b> <span>→</span> Kit","문장 <span>→</span> AI <span>→</span> <b>Livery</b> <span>→</span> 킷"],
+h1:["<span>Your AI draws the mark.</span><span>Livery makes the kit.</span>","<span>심볼은 AI가,</span><span>킷은 Livery가.</span>"],
+sub:["One sentence in. The same stripes get painted on the icon, the tab, the share card and the store page.","문장 하나로 시작. 같은 줄무늬가 앱 아이콘, 브라우저 탭, 공유 카드, 스토어 화면에 차례로 입혀짐"],
+cta2:["See how it works","만드는 과정 보기"],
+note:["No login, no API key. The AI is the one on your own computer.","로그인과 API 키 없음. AI는 내 컴퓨터의 Claude나 Codex"],
+x_icon:["App icon","앱 아이콘"],x_tab:["Favicon","파비콘"],x_og:["Share card","공유 카드"],x_store:["Store","스토어"],
+x_line:["Your AI draws the mark.","AI가 그린 심볼"],x_get:["Get","받기"],
+st_w:["writing","쓰는 중"],st_d:["drawing strokes","획 긋는 중"],st_p:["painting the kit","킷에 입히는 중"],st_k:["kit ready","킷 준비됨"],
+h_tag:["How it works","만드는 과정"],h_h:["A route with three stops.","세 정거장으로 가는 길"],
+h_s:["The AI answers with coordinates, not pictures. The same definition becomes a flat SVG and a 3D icon, so the shape never drifts between sizes.","AI는 그림이 아니라 좌표로 답함. 같은 정의에서 평면 SVG와 3D 아이콘이 나와 크기가 달라도 모양이 같음"],
+s1_l:["1 · Say it","1 · 말하기"],s1_h:["A sentence is enough","문장 하나로 충분"],
+s1_say:["A brand kit service for AI-made apps","AI로 만든 앱을 위한 브랜드 킷 서비스"],
+s1_d:["Claude or Codex writes lines and arcs only. Livery checks every stroke before drawing.","Claude나 Codex는 선과 호만 씀. 그리기 전에 Livery가 획을 하나씩 검사"],
+s2_l:["2 · The AI sees its own render","2 · AI가 자기 렌더를 봄"],s2_h:["It looks, then fixes","보고, 고침"],
+s2_d:["The AI gets the 1024px render and a 32px zoom. If a check fails, it redraws and looks again, up to twice.","AI가 1024px 렌더와 32px 확대를 봄. 검사에서 떨어지면 고쳐 다시 확인, 최대 두 번"],
+rv1:["Draft 1024","초안 1024"],rv3:["Final","최종"],
+fix:["<b>Check failed</b> Strokes may merge at 32px (gap 1.0 < 3.5). The AI redraws the lines and looks again.","<b>검사 탈락</b> 32px에서 획이 뭉개질 수 있음(획 사이 틈 1.0 < 3.5). AI가 선을 고쳐 다시 확인"],
+s3_l:["3 · The kit comes out","3 · 킷이 나옴"],s3_h:["One zip, launch ready","zip 하나로 출시 준비"],
+s3_d:["Icons at store sizes, favicons, a share card, colors, fonts and a brand guide. brand.json lets your AI coding tool follow the brand.","스토어 크기 아이콘, 파비콘, 공유 카드, 색, 글꼴, 브랜드 가이드. brand.json으로 AI 코딩 도구도 브랜드를 따름"],
+p_tag:["Playground","놀이터"],p_h:["Pick a brand. The page puts it on.","브랜드를 고르면 페이지가 그 옷을 입음"],
+p_s:["Three example brands made by the real engine. Change the material and watch the colors follow. No AI needed.","실제 엔진으로 만든 예시 브랜드 셋. 재질을 바꿔 보면 색이 따라옴. AI 없이 바로 써 볼 수 있음"],
+p_m:["Material","재질"],p_c:["Palette","팔레트"],
+m0:["Clay","클레이"],m1:["Glass","유리"],m2:["Glaze","유약"],m3:["Satin","사틴"],
+e_tag:["The real thing","실제 화면"],e_h:["All of it, in one editor.","편집기 하나에 전부"],
+e_s:["Marks on the left, the scene in the middle, every setting on the right.","왼쪽에 심볼, 가운데에 장면, 오른쪽에 모든 설정"],
+c1_l:["Left · Marks","왼쪽 · 심볼"],c1_h:["Six proposals","여섯 가지 제안"],c1_p:["Pick one and get four variants: stroke weight, ends, slant, closure.","하나를 고르면 굵기, 끝 모양, 기울기, 닫힘을 바꾼 변형 네 개"],
+c2_l:["Middle · Scene","가운데 · 장면"],c2_h:["Every view of the kit","킷의 모든 보기"],c2_p:["Symbol, 3D icon, logo, small sizes, share card and home screen, on light or dark.","심볼, 3D 아이콘, 로고, 작은 크기, 공유 카드, 홈 화면을 밝은 바탕과 어두운 바탕으로"],
+c3_l:["Right · Refine","오른쪽 · 다듬기"],c3_h:["Color, type, material","색, 글꼴, 재질"],c3_p:["Role colors with contrast checks, font pairs, four materials, and the list of remaining checks.","역할별 색과 대비 점검, 글꼴 짝, 재질 넷, 남은 점검 목록"],
+g_h:["Your first brand kit,<br>from one sentence.","문장 하나로 만드는<br>첫 브랜드 킷"],g_p:["No login, no API key. Everything stays on your device.","로그인과 API 키 없음. 모든 데이터는 내 기기에만 저장"],
+f_line:["Brand kits from one sentence, MIT licensed","문장 하나로 만드는 브랜드 킷, MIT 라이선스"]
+};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let lang="en";
+const BR=[
+ {n:"Livery",k:"livery",c1:"#e4489b",c2:"#ffa6d4",gl:"rgba(228,72,155,.2)",sen:["A brand kit service for AI-made apps","AI로 만든 앱을 위한 브랜드 킷 서비스"],vb:"-1 -1 60 60",
+  p:[["M8 6L8 30A22 22 0 0 0 30 52L50 52","#e4489b"],["M22 6L22 30A8 8 0 0 0 30 38L50 38","#ff7cbd"]],pal:["#e4489b","#ffa6d4","#1a1215","#f7f1f3"],host:"livery.brainchild.studio"},
+ {n:"Pellam",k:"pellam",c1:"#9bd62c",c2:"#e3ff8f",gl:"rgba(155,214,44,.17)",sen:["A houseplant diary that never misses watering day","물 주는 날을 놓치지 않는 식물 일지"],vb:"-9.505 -4 64 64",
+  p:[["M3 53L3 3L26 3A16 16 0 0 1 26 35L14 35","#9bd62c"]],pal:["#9bd62c","#e3ff8f","#141a0c","#f4f7ea"],host:"pellam.example"},
+ {n:"Tidewell",k:"tidewell",c1:"#3a73ff",c2:"#9fd6ff",gl:"rgba(58,115,255,.22)",sen:["A fishing log that keeps tides and catches together","물때와 조과를 한 곳에 적어 두는 낚시 수첩"],vb:"-3 -1.501 62 62",
+  p:[["M4 14A8 8 0 0 1 20 14A8 8 0 0 0 36 14A8 8 0 0 1 52 14","#3a73ff"],["M16 37L16 41A12 12 0 0 0 40 41L40 37","#6fb4ff"]],pal:["#3a73ff","#9fd6ff","#0d1426","#eef3fb"],host:"tidewell.example"}
+];
+const PN=[["Primary","주색"],["Secondary","보조색"],["Ink","글자색"],["Paper","바탕색"]];
+let statKey="";
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function setStat(k){statKey=k;$("#stat").textContent=k?T["st_"+k][lang==="ko"?1:0]:""}
+function setLang(l){
+  lang=l;document.documentElement.lang=l;const i=l==="ko"?1:0;
+  $$("[data-t]").forEach(e=>{const v=T[e.dataset.t];if(v)e.innerHTML=v[i]});
+  $$("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===l));
+  const sx=l==="ko"?"-ko":"";$("#edm").srcset=`img/editor-m${sx}.png`;$("#edi").src=`img/editor${sx}.png`;$("#edi").alt=l==="ko"?"Livery 편집기":"Livery editor";
+  $("#typed").textContent=BR[cur].sen[i];setStat(statKey);buildPal();
+  document.title=l==="ko"?"Livery 리버리 - 심볼은 AI가, 킷은 Livery가":"Livery - Your AI draws the mark. Livery makes the kit.";
+}
+$$("[data-lang]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
+
+/* hero: sentence -> strokes -> same stripes painted onto four surfaces */
+let cur=0,run=0;const hero=$("#hero"),wall=$("#wall"),mark=$("#mark"),surfs=$$(".surf",wall);
+function applyBrand(b){
+  hero.style.setProperty("--c1",b.c1);hero.style.setProperty("--c2",b.c2);hero.style.setProperty("--gl",b.gl);
+  $$("[data-img]",wall).forEach(im=>{const t=im.dataset.img;im.src=`img/${b.k}-${t==="icon"?"icon.png":t==="og"?"og.png":t==="fav"?"favicon.svg":"touch.png"}`});
+  $$("[data-name]",wall).forEach(e=>e.textContent=b.n);$(".addr",wall).textContent=b.host;$$(".addr",wall).forEach(a=>a.textContent=b.host);
+  mark.setAttribute("viewBox",b.vb);mark.innerHTML=b.p.map(([d,c])=>`<path d="${d}" stroke="${c}"/>`).join("");
+  $$("path",mark).forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=reduce?0:L;p._L=L});
+}
+async function play(i){
+  const my=++run;cur=i;const b=BR[i];
+  surfs.forEach(s=>s.classList.remove("go"));void wall.offsetWidth;
+  applyBrand(b);const full=b.sen[lang==="ko"?1:0];
+  if(reduce){$("#typed").textContent=full;surfs.forEach(s=>s.classList.add("go"));setStat("k");return}
+  $("#typed").textContent="";setStat("w");
+  for(let k=1;k<=full.length;k++){if(my!==run)return;$("#typed").textContent=full.slice(0,k);await sleep(34)}
+  await sleep(300);if(my!==run)return;setStat("d");
+  for(const p of $$("path",mark)){p.style.transition="stroke-dashoffset .9s cubic-bezier(.6,0,.2,1)";p.style.strokeDashoffset=0;await sleep(800)}
+  await sleep(300);if(my!==run)return;setStat("p");
+  surfs.forEach(s=>s.classList.add("go"));
+  await sleep(3200+1200+400);if(my!==run)return;setStat("k");
+  await sleep(4000);if(my!==run)return;play((i+1)%3);
+}
+
+/* playground */
+let pb=0,pm=0;
+function buildPal(){$("#pal").innerHTML=BR[pb].pal.map((h,i)=>`<div><i style="--q:${h}"></i><span>${PN[i][lang==="ko"?1:0]}<br>${h}</span></div>`).join("")}
+function renderP(){
+  const b=BR[pb];const sec=$("#pplay").parentElement.parentElement;
+  [$("#pplay"),$("#play")].forEach(e=>{e.style.setProperty("--c1",b.c1);e.style.setProperty("--c2",b.c2);e.style.setProperty("--gl",b.gl.replace(/[\d.]+\)$/,".3)"))});
+  $("#mat").style.backgroundImage=`url(img/${b.k}-materials.png)`;$("#mat").style.backgroundPosition=`${pm*100/3}% 0`;
+  $("#og").src=`img/${b.k}-og.png`;$("#fv").src=`img/${b.k}-favicon.svg`;$("#f32").src=$("#f16").src=`img/${b.k}-fav32.png`;
+  $$("#btabs button").forEach((x,i)=>x.setAttribute("aria-pressed",i===pb));$$("#mseg button").forEach((x,i)=>x.setAttribute("aria-pressed",i===pm));
+  buildPal();
+}
+$$("#btabs button").forEach(x=>x.addEventListener("click",()=>{pb=+x.dataset.i;renderP()}));
+$$("#mseg button").forEach(x=>x.addEventListener("click",()=>{pm=+x.dataset.m;renderP()}));
+
+/* reveal + route progress */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.15});
+$$(".rise,.stripe").forEach(e=>io.observe(e));
+const route=$("#route");
+function prog(){const r=route.getBoundingClientRect(),h=innerHeight;const p=Math.min(1,Math.max(0,(h*.7-r.top)/r.height));route.style.setProperty("--p",reduce?1:p)}
+addEventListener("scroll",prog,{passive:true});addEventListener("resize",prog);
+setLang("en");renderP();prog();play(0);
+</script>
+</body>
+</html>

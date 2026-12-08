@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "id": "quad-pie",
+  "reason": "사분원 넷이 네 색으로 틈을 두고 모임",
+  "fills": [
+    {"mod":"quarter","at":[4,4],"s":22,"rot":180},
+    {"mod":"quarter","at":[30,4],"s":22,"rot":270,"ink":"secondary"},
+    {"mod":"quarter","at":[30,30],"s":22,"ink":"accent"},
+    {"mod":"quarter","at":[4,30],"s":22,"rot":90,"ink":"ink"}
+  ]
+}

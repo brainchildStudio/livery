@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "id": "split-disc",
+  "reason": "원판이 둘로 갈려 서로 다른 색",
+  "fills": [
+    {"mod":"semi","at":[4,4],"s":48,"rot":270},
+    {"mod":"semi","at":[4,4],"s":48,"rot":90,"ink":"secondary"}
+  ]
+}

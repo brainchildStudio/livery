@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "id": "arrow-facing",
+  "reason": "삼각 둘이 마주 봄",
+  "fills": [
+    {"start":[4,6],"ops":[["L",26,28],["L",4,50]]},
+    {"start":[52,6],"ops":[["L",30,28],["L",52,50]],"ink":"secondary"}
+  ]
+}

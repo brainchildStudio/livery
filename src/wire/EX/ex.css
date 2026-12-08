@@ -1,0 +1,48 @@
+/* EX 내보내기 시트. 뒤의 편집기는 흐리게. 색은 ../ED/ed.css 의 --ed-* 변수 */
+.ex { position: relative; width: 100vw; height: 100vh; min-width: 1200px; overflow: hidden; background: #07080b; }
+.ex-back { position: absolute; inset: 0; filter: blur(2.5px) brightness(0.8); }
+.ed.ex-layer { position: absolute; inset: 0; display: block; width: auto; height: auto; min-width: 0; background: none; overflow: hidden; }
+.ex .ed-scrim { background: rgba(3, 4, 7, 0.4); }
+.ex-sheet { width: 640px; gap: 14px; }
+.ex-brand { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--ed-line); border-radius: 12px; background: var(--ed-panel-2); }
+.ex-brand-icon { display: grid; }
+.ex-brand div { display: grid; gap: 1px; }
+.ex-brand b { font-size: 14px; font-weight: 600; }
+.ex-brand span:not(.ex-brand-icon) { color: var(--ed-text-3); }
+.ex-zip { margin-left: auto; padding: 3px 8px; border-radius: 6px; background: var(--ed-bg); color: var(--ed-text-2); }
+
+.ex-warn { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; border: 1px solid rgba(224, 176, 74, 0.5); border-radius: 10px; background: rgba(224, 176, 74, 0.08); }
+.ex-warn div { display: grid; gap: 1px; flex: 1; }
+.ex-warn b { color: var(--ed-warn); font-weight: 600; }
+.ex-warn span { color: var(--ed-text-2); }
+
+.ex-done { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid rgba(79, 192, 141, 0.5); border-radius: 10px; background: rgba(79, 192, 141, 0.08); }
+.ex-done div { display: grid; gap: 2px; }
+.ex-done b { color: var(--ed-ok); font-size: 13px; font-weight: 600; }
+.ex-done-mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ed-ok); color: #07130d; font-weight: 700; }
+
+.ex-cols { display: grid; grid-template-columns: 1fr 168px; gap: 12px; }
+.ex-pieces { display: grid; align-content: start; border: 1px solid var(--ed-line); border-radius: 12px; overflow: hidden; }
+.ex-piece { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 8px 12px; }
+.ex-piece + .ex-piece { border-top: 1px solid var(--ed-line); }
+.ex-piece.is-now { background: var(--ed-accent-soft); }
+.ex-piece-main { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.ex-piece-main b { font-weight: 600; }
+.ex-piece-main span { color: var(--ed-text-3); font-size: 11px; }
+.ex-check { display: grid; place-items: center; flex: none; width: 16px; height: 16px; border: 1px solid var(--ed-line-2); border-radius: 4px; font-size: 11px; color: #0a0c14; }
+.ex-check.is-on { background: var(--ed-accent); border-color: var(--ed-accent); }
+.ex-piece.is-done .ex-check { background: var(--ed-ok); border-color: var(--ed-ok); }
+.ex-piece.is-now .ex-check { border: 0; }
+.ex-piece.is-wait { opacity: 0.55; }
+.ex-wait { font-style: normal; color: var(--ed-text-3); font-size: 11px; }
+.ex-sub { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.ex-sub .ed-bar { flex: 1; max-width: 160px; }
+.ex-sub em { font-style: normal; color: #a9b6ff; font-size: 11px; }
+
+.ex-tree { display: grid; align-content: start; gap: 6px; padding: 10px 12px; border: 1px solid var(--ed-line); border-radius: 12px; background: var(--ed-bg); }
+.ex-tree-h { font-weight: 600; font-size: 11.5px; }
+.ex-tree ul { display: grid; gap: 3px; }
+.ex-tree li { font-size: 11px; }
+.ex-tree-art { align-self: end; margin-top: 8px; display: grid; place-items: center; height: 56px; border-radius: 8px; background: #090a0e; }
+
+.ex-foot { align-items: center; }

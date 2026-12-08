@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "id": "quarter-mosaic",
+  "reason": "사분원·원·삼각 모듈 넷을 맞닿게 붙임",
+  "fills": [
+    {"mod":"quarter","at":[4,4],"s":24,"rot":90},
+    {"mod":"leaf","at":[28,4],"s":24,"ink":"secondary"},
+    {"mod":"quarter","at":[4,28],"s":24,"rot":90,"ink":"accent"},
+    {"mod":"quarter","at":[28,28],"s":24,"rot":180,"ink":"ink"}
+  ]
+}

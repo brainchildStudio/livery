@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "id": "corner-fold",
+  "reason": "네모의 모서리가 접힌 듯 다른 색 삼각",
+  "fills": [
+    {"mod":"square","at":[4,4],"s":48},
+    {"mod":"tri","at":[28,4],"s":24,"rot":90,"ink":"accent"},
+    {"mod":"tri","at":[4,28],"s":24,"rot":270,"ink":"secondary"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "id": "hourglass-quarter",
+  "reason": "잘린 원의 사분원 둘이 모서리로 맞닿음",
+  "fills": [
+    {"mod":"quarter","at":[4,4],"s":24,"repeat":{"n":2,"rot":180}},
+    {"mod":"quarter","at":[28,4],"s":24,"rot":90,"repeat":{"n":2,"rot":180},"ink":"secondary"}
+  ]
+}

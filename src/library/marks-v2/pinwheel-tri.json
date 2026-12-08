@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "id": "pinwheel-tri",
+  "reason": "삼각 넷이 바람개비로 돎",
+  "fills": [
+    {"mod":"tri","at":[4,4],"s":24,"repeat":{"n":2,"rot":180}},
+    {"mod":"tri","at":[28,4],"s":24,"rot":90,"repeat":{"n":2,"rot":180},"ink":"secondary"}
+  ]
+}

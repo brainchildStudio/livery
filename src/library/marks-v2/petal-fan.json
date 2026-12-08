@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "id": "petal-fan",
+  "reason": "잎 둘이 아래에서 위로 벌어진 부채",
+  "fills": [
+    {"mod":"leaf","at":[6,8],"s":22,"mirror":"x"},
+    {"mod":"arch","at":[20,30],"s":16,"rot":180,"ink":"secondary"}
+  ]
+}

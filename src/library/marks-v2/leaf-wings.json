@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "id": "leaf-wings",
+  "reason": "잎 둘씩 거울로 펼친 날개",
+  "mirror": "x",
+  "fills": [
+    {"mod":"leaf","at":[4,6],"s":24},
+    {"mod":"leaf","at":[4,30],"s":22,"ink":"secondary"}
+  ]
+}

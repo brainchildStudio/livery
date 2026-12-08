@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "id": "arch-star-window",
+  "reason": "아치 창에 오목한 네 꼭지 별을 도려냄",
+  "fills": [
+    {"mod":"arch","at":[8,6],"s":40,"minus":[{"mod":"star4","at":[17,15],"s":22}]}
+  ]
+}
