@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useState } from 'react'
 
 export const DEFAULT_BRIDGE = 'http://127.0.0.1:8791'
-/** 공개 레포를 받아 소스로 띄움(브리지는 Node 기본 모듈만 써서 설치 단계 없음) */
-export const BRIDGE_COMMAND = 'git clone https://github.com/brainchildStudio/livery && cd livery && node bridge/index.mjs'
+/** npm 묶음 livery-bridge(레포 bridge/). Node 기본 모듈만 써서 의존성 없음 */
+export const BRIDGE_COMMAND = 'npx livery-bridge'
 export const BRIDGE_COMMAND_DEV = 'LIVERY_DEV_ORIGINS=http://localhost:5173 pnpm bridge'
 export type AgentId = 'claude' | 'codex'
 export interface ModelOpt { id: string; label: string }

@@ -5,7 +5,7 @@
 
 ## 0. 스튜디오 정체성 맞추기
 BrainChild Studio 는 「AI 를 쓰는 사람을 위한 작업대」 묶음이다. 실측(`studio-samples/brand/scene.js` WORKS·renderOG, 킬른 README·랜딩):
-- 번호 붙은 작업: No.01 Kiln(#de5320) · 02 Harness(#34c58a) · 03 type-to-make(#ffb92e) · 04 Pinch(#7488ff) · 05 Tech Radar(#3fd0dd) · 06 Wedge(#ffdc4a). 이 서비스는 **No.07**(12-08 스튜디오 사이트에 웨지가 06으로 먼저 올라 바꿈).
+- 번호 붙은 작업(12-08 스튜디오 사이트 순서): No.01 Harness · 02 Kiln · 03 Pinch · **04 Livery** · 05 Wedge · 06 Tech Radar · 07 type-to-make.
 - 작업마다 색 하나. 06 은 안 겹치는 색으로(남은 자리: 자주·분홍 쪽).
 - 이름: Kiln·Pinch 는 도예 말이지만 Harness·Radar 는 아니다. 06 은 도예에서 벗어나 **Livery(리버리)** 로 확정(12-07 사용자 결정, 옛 가제 Coil). 뜻: 항공사·레이싱카 도색과 회사 제복, 출시 파일 전부에 같은 옷을 입힌다. 12-07 웹 검색으로 같은 이름 브랜드 킷 서비스 없음 확인(차량 도색 디자인 도구 분야만 있음), 상표 조회는 출시 전.
 - 말투: 「AI drafts it. Kiln finishes it.」처럼 AI 가 초안, 작업대가 마무리. 06 은 「Your AI draws the mark. Livery makes the kit.」.

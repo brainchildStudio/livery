@@ -157,3 +157,24 @@ describe('브리지', () => {
     expect(readdirSync(tmpdir()).filter((n) => n.startsWith('livery-agent-')).length).toBe(0)
   })
 })
+
+describe('npx 처럼 링크로 실행', () => {
+  it('node_modules/.bin 링크로 불러도 서버가 뜸', async () => {
+    const { spawn } = await import('node:child_process')
+    const { symlinkSync } = await import('node:fs')
+    const { fileURLToPath } = await import('node:url')
+    const base = mkdtempSync(join(tmpdir(), 'livery-bin-'))
+    const link = join(base, 'livery-bridge')
+    symlinkSync(fileURLToPath(new URL('./index.mjs', import.meta.url)), link)
+    const child = spawn(process.execPath, [link], { env: { ...process.env, LIVERY_BRIDGE_PORT: '0' } })
+    try {
+      const out = await new Promise((resolve, reject) => {
+        let buf = ''
+        const t = setTimeout(() => reject(new Error(`시작 안 함: ${buf}`)), 5000)
+        child.stdout.on('data', (d) => { buf += d; if (buf.includes('127.0.0.1')) { clearTimeout(t); resolve(buf) } })
+        child.on('exit', (c) => { clearTimeout(t); reject(new Error(`바로 끝남(${c}): ${buf}`)) })
+      })
+      expect(out).toContain('브리지')
+    } finally { child.kill() }
+  })
+})

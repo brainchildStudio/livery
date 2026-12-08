@@ -107,7 +107,7 @@ function NeedAiSheet() {
         <div className="ed-field">
           <span>브리지 켜는 명령</span>
           <div className="ed-cmd">
-            <code>node bridge/index.mjs</code>
+            <code>npx livery-bridge</code>
             <button className="ed-btn is-sm">복사</button>
           </div>
         </div>

@@ -22,10 +22,10 @@ pnpm build      # type check + production build
 The app talks to Claude Code or Codex installed on your own computer through a small local bridge. Nothing leaves your machine except what those CLIs send themselves.
 
 ```bash
-git clone https://github.com/brainchildStudio/livery
-cd livery
-node bridge/index.mjs
+npx livery-bridge
 ```
+
+Needs Node.js 18 or later. The npm package is the `bridge/` folder of this repo, with no dependencies. From a clone, `node bridge/index.mjs` does the same.
 
 The bridge prints a connection code each time it starts. Paste it into Settings, in the "연결 코드" field. It listens on `127.0.0.1:8791` only, and every request needs the code. For a local dev server, start it with `LIVERY_DEV_ORIGINS=http://localhost:5173 pnpm bridge`.
 

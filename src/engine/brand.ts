@@ -45,7 +45,7 @@ export const onColor = (bg: string) => (contrast(bg, '#ffffff') >= contrast(bg, 
 // 손으로 쓴 예시 셋. 획은 모두 56 격자, 선 굵기 6, 틈 10 기준
 export const SAMPLES: SampleBrand[] = [
   {
-    slug: 'livery', name: 'Livery', no: '07', field: '브랜드 킷 서비스', mood: ['통일감', '차분함', '정확함'],
+    slug: 'livery', name: 'Livery', no: '04', field: '브랜드 킷 서비스', mood: ['통일감', '차분함', '정확함'],
     line: 'Your AI draws the mark. Livery makes the kit.',
     colors: { primary: '#e4489b', secondary: '#ffa6d4', ink: '#1a1215', paper: '#f7f1f3' },
     type: { head: 'Geist', body: 'Pretendard' }, finish: 'clay',

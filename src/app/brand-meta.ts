@@ -6,5 +6,5 @@ export const SERVICE = {
   taglineEn: 'Your AI draws the mark. Livery makes the kit.',
   accent: '#e4489b',
   dbName: 'livery',
-  studioNo: '07',
+  studioNo: '04',
 } as const

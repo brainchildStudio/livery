@@ -1,6 +1,6 @@
 # Livery
 
-BrainChild Studio No.07 브랜드 킷 서비스. 설계 문서와 와이어가 있고, M0(손으로 쓴 획 JSON 샘플 3개로 킷 zip 출력)까지 구현됨.
+BrainChild Studio No.04 브랜드 킷 서비스. 설계 문서와 와이어가 있고, M0(손으로 쓴 획 JSON 샘플 3개로 킷 zip 출력)까지 구현됨.
 
 - 설계 정본: `docs/design/LIVERY-IA.md` · `LIVERY-FLOW.md` · `plan.md`. 레이아웃 참고 `docs/ref/pinch-*.png`(Pinch 화면 캡처 둘)
 - 판: `/design/ia` · `/design/flow`, 와이어 `/wire/<id>?state=` (`src/wire/<id>/index.tsx` 가 등록). 개발 서버(`pnpm dev`)에서만 열리고 배포 빌드에는 들어가지 않음

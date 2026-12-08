@@ -10,7 +10,7 @@ export const ST_STATES = [
   { key: 'error', label: 'F12-4 오류' },
 ]
 
-const BRIDGE_CMD = 'git clone https://github.com/brainchildStudio/livery && cd livery && node bridge/index.mjs'
+const BRIDGE_CMD = 'npx livery-bridge'
 
 type Dot = 'ok' | 'idle' | 'bad'
 interface Bridge {

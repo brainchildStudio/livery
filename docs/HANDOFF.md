@@ -1,7 +1,7 @@
 # 이어 하기 (2026-12-07)
 
 ## M2 실제 AI 연결 + ST 설정 (12-07 밤)
-- 브리지 `bridge/`(`index.mjs` 서버, `agents.mjs` CLI 호출). `node bridge/index.mjs`(개발 중에는 `pnpm bridge`). npm 에는 올리지 않고 소스에서 실행한다(`git clone https://github.com/brainchildStudio/livery && cd livery && node bridge/index.mjs`). **포트 8791**(env `LIVERY_BRIDGE_PORT`), 127.0.0.1 에만 bind. `GET /status`(설치·버전·모델), `POST /ask`({agent, model, prompt, images[PNG base64], timeoutMs})
+- 브리지 `bridge/`(`index.mjs` 서버, `agents.mjs` CLI 호출). `npx livery-bridge`(npm 묶음은 `bridge/package.json`, 개발 중에는 `pnpm bridge`, 소스에서는 `node bridge/index.mjs`). **포트 8791**(env `LIVERY_BRIDGE_PORT`), 127.0.0.1 에만 bind. `GET /status`(설치·버전·모델), `POST /ask`({agent, model, prompt, images[PNG base64], timeoutMs})
   - 보안: spawn 인자 배열, 프롬프트는 stdin, 모델 이름 정규식, PNG 매직 확인, 시작할 때마다 새로 만드는 연결 코드(`x-livery-token` 헤더, timingSafeEqual)와 Host·Origin 검사(app.livery.brainchild.studio 만, 개발용 추가는 env `LIVERY_DEV_ORIGINS`), CLI 오류 출력은 페이지에 돌려주지 않고 터미널에만 남김, codex 에는 필요한 환경변수만 넘김, Private Network 프리플라이트 허용, 동시 2개(넘으면 429), 기본 180초·최대 300초 타임아웃, 임시 폴더는 끝나면 지움
 - 앱: `bridge.ts`(연결 상태 훅·고른 AI·모델은 localStorage), `ai.ts` `makeLocalAdapter(ask)`, `ai-prompt.ts`(프롬프트·JSON 뽑기, 예시는 엔진 샘플 + 하네스 v2 a·d), `session.ts` `getAdapter()`(연결되면 로컬, 없으면 null, 개발용 `localStorage livery:ai=fake` 면 가짜). 가짜 어댑터는 시험과 M1 스크립트(addInitScript 로 fake)에 씀
   - propose: 3개씩 두 번 병렬 호출(서로 다른 방향) -> 받는 즉시 엔진 검사 -> 칸이 모자라면 모자란 만큼만 한 번 더(`MAX_PROPOSE_RETRY`=1). 검사 탈락 안은 칸에 이유와 함께 남김(재시도 대상 아님)
@@ -12,13 +12,13 @@
 - 남은 것: 설정 화면 디자인, F12 연결 시트(지금은 문구 안내만, 연결 뒤 자동 이어가기 없음), AI 탭 지시 한 줄, 영어 사전, codex 로 propose·review 전체는 안 돌려 봄(CLI 한 줄 호출만 확인), 탈락 칸 「이 칸만 다시」
 
 ## 이름 변경 (12-07 밤)
-- 서비스 이름 Coil(옛 가제) -> **Livery(리버리)**. 레포 brainchildStudio/livery, 도메인 livery.brainchild.studio · app.livery.brainchild.studio, 태그라인 「Your AI draws the mark. Livery makes the kit.」, IndexedDB `livery`, 브리지 명령은 소스 실행
+- 서비스 이름 Coil(옛 가제) -> **Livery(리버리)**. 레포 brainchildStudio/livery, 도메인 livery.brainchild.studio · app.livery.brainchild.studio, 태그라인 「Your AI draws the mark. Livery makes the kit.」, IndexedDB `livery`, 브리지 명령 `npx livery-bridge`
 - 엔진 샘플 심볼도 새로 그림: 도색 줄무늬 두 줄이 같은 중심의 호로 꺾여 L(`src/engine/brand.ts`, id livery-stripes). 후보 A(두 줄 호) · B(직각 세 줄) · C(L 한 줄과 덧칠) 비교는 `node scripts/mark-options.mjs` -> `out/livery-mark-options.png`(kit:sample 이 out 을 지우니 그 뒤에 다시 돌릴 것). A 채택: 16px 에서도 두 줄이 갈라져 보이고 3D 이음(chainStrokes)이 안쪽 두 획을 한 줄로 합침
 - plan.md 3·10줄에 옛 가제 Coil 기록을 역사로 남김. 남은 coil 문자열은 그 두 줄과 이 절뿐
 
 ## 된 것
 - 설계 문서 `docs/design/` (LIVERY-IA · LIVERY-FLOW · WIRE-STATES · plan · research), 설계판 `/design/ia`·`/design/flow`, 와이어 33장
-- **M0 샘플 (12-07)**: 손으로 쓴 획 JSON 3개(Livery No.07 · Pellam · Tidewell)로 킷 zip 이 끝까지 나옴
+- **M0 샘플 (12-07)**: 손으로 쓴 획 JSON 3개(Livery · Pellam · Tidewell)로 킷 zip 이 끝까지 나옴
   - 엔진 `src/engine/`: `stroke.ts`(획 타입·검사·SVG) · `svg.ts`(로고 짝·웹 파일) · `scene3d.ts`(three.js 클레이·유리, 바닥 비침) · `kit.ts`(킷 조각 렌더) · `guide.ts`(가이드 6쪽) · `files.ts`(palette·brand.json·README·파일 목록) · `zip.ts`
   - `pnpm kit:sample`: Vite 개발 서버 + 헤드리스 크롬(swiftshader WebGL)에서 같은 브라우저 코드를 돌려 `out/<slug>-brand-kit/` 폴더, zip, 가이드 PDF, `out/contact-sheet.png` 를 만듦
   - 킷 파일 34개(plan 5절 그대로). 글꼴 파일은 넣지 않음(Geist · Pretendard, OFL)
@@ -148,7 +148,7 @@ designer 가 화면별로(같은 틀 안 씌움). 레퍼런스는 핀치 캡처 
 1. `pnpm kit:sample` 후 `out/contact-sheet.png`, `out/*-brand-kit/guide/brand-guide.html`
 2. 3D 결(클레이 거칠기, 유리 짙음)이 스튜디오 결과 맞는지
 3. `pnpm dev` 로 `/`, 예시 열기 → 편집기 → 내보내기 → 가이드를 실제 GPU 에서 눈 확인(3D 속도 포함)
-4. ST 의 브리지 명령(소스 실행), 모델 목록, GitHub 링크
+4. ST 의 브리지 명령 `npx livery-bridge`, 모델 목록, GitHub 링크
 
 ## 남은 결정
 - 기본 모델
@@ -165,3 +165,26 @@ designer 가 화면별로(같은 틀 안 씌움). 레퍼런스는 핀치 캡처 
 - 라이브러리: `LIBRARY_V2`(marks-v2 34개). 킷 샘플: `src/engine/samples-v2.ts`(Fennel, Sealight, Quadro)가 `pnpm kit:sample` 에 같이 돎.
 - 캡처: `node scripts/v2/sheet.mjs`(out/v2/sheet.png), `node scripts/v2-app-shots.mjs`(out/v2-app/, 1440·390).
 - 남은 것: 면 마크에는 변형·지시·AI 고치기가 아직 없음(버튼 숨김). 다색 샘플의 경고(역할 겹침, 16px 구멍)는 일부 남음. ring-diamond 3D 는 밝아졌지만 별이 어두운 타일에서 약함.
+
+## 번호 04 로 바꿈 (12-08)
+
+스튜디오 사이트가 작업 순서를 다시 매겨 Livery 는 **No.04**(Harness 01 · Kiln 02 · Pinch 03 · Livery 04 · Wedge 05 · Tech Radar 06 · type-to-make 07). brand-meta, 샘플, 랜딩 라벨 순서까지 맞춤.
+
+## 공개 레포와 합침 (12-08 밤)
+
+- 공개 레포 brainchildStudio/livery 의 첫 판(11419f0·28add2f)은 ccccba2 에서 잘려 보안 작업이 따로 들어가 있었음: 브리지 연결 코드(`x-livery-token`), 출처를 앱 주소만으로 좁힘(개발용 `LIVERY_DEV_ORIGINS`), CSP·`security.test.ts`·`scripts/csp-check.mjs`·`DevRoutes.tsx`, 문서의 개인 경로 걸러 냄. 이걸 이 레포로 3-way 로 들여옴.
+- 설치 명령은 그 판의 「git clone 뒤 node bridge/index.mjs」 대신 `npx livery-bridge` 로 되돌림(사용자 결정). 연결 코드는 그대로.
+- 맞추는 법(사용자 결정): 이 레포(비공개 전체 기록)에서 작업하고, 공개 레포에는 지금 판을 새 커밋 하나로 올림. 공개에서 빼는 파일: `docs/design/research-internal.md`, `docs/ref/pinch-editor.png`.
+
+## 브리지 npm 묶음 (12-08 밤)
+
+- `npx livery-bridge` 는 npm 묶음 이름이 `livery-bridge` 여야 함(`livery` 는 남이 씀). 그래서 `bridge/package.json` 을 따로 둠: 이름 livery-bridge 0.1.0, 의존성 없음, files 는 index.mjs·agents.mjs·README·LICENSE(테스트 뺌, 6.1kB), node>=18, MIT.
+- 진입 확인을 웨지 0.1.1 과 같은 실제 경로 비교(`realpathSync`)로 바꿈. 링크 실행 테스트 추가(bridge 테스트 10개 통과).
+- 확인: `npm pack` 뒤 빈 프로젝트에 설치, `npx livery-bridge` 로 켜고 `/status` 200·CORS 헤더·claude·codex 감지까지 봄.
+- 연결 코드 판으로 다시 묶어 확인: 코드 없이 `/status` 401, 코드와 함께 200.
+
+## 다음 세션 시작점 (12-08 밤, 2차)
+
+1. **npm 게시(사용자)**: 맥 터미널에서 `cd lab/livery/bridge && npm publish` (계정 brainchild-studio, 브라우저 승인). 게시 뒤 빈 폴더에서 `npx livery-bridge` 한 번.
+2. 앱 재배포: 지금 배포된 app.livery 는 ccccba2 판이라 연결 코드 칸이 없음. 브리지 0.1.0 은 코드를 요구하니 게시와 함께 앱도 다시 배포해야 맞음(`vercel deploy --prod --scope brainchild-projects`).
+3. 그다음: 실제 Chrome·Safari·Firefox 에서 https 앱 -> 127.0.0.1 브리지(PNA)와 연결 코드 붙여 넣기, og:image 미리보기, 남은 흠 셋(브랜드 바탕 대비·밝은 바탕 긴 그림자·변형 카드 회색).

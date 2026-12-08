@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // Livery 로컬 브리지. 앱이 부르면 이 컴퓨터의 claude, codex CLI 를 띄워 글을 돌려줌.
-// 실행: node bridge/index.mjs  또는  pnpm bridge   (기본 포트 8791, 127.0.0.1 에만 bind)
+// 실행: npx livery-bridge  또는  pnpm bridge   (기본 포트 8791, 127.0.0.1 에만 bind)
 // 시작할 때 무작위 연결 코드를 찍음. 앱 설정의 「연결 코드」 칸에 붙여 넣으면 요청마다 x-livery-token 헤더로 보냄
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { realpathSync } from 'node:fs'
 import { createServer } from 'node:http'
+import { fileURLToPath } from 'node:url'
 import { AGENT_IDS, MODEL_RE, askAgent, decodePng, probe } from './agents.mjs'
 
 export const DEFAULT_PORT = 8791
@@ -112,7 +114,13 @@ export function createBridge({ commands = { claude: 'claude', codex: 'codex' }, 
   return { server, status, ask, token }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// npx 는 node_modules/.bin 의 링크로 부르므로 실제 경로로 비교
+function isMain() {
+  if (!process.argv[1]) return false
+  try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)) } catch { return false }
+}
+
+if (isMain()) {
   const port = Number(process.env.LIVERY_BRIDGE_PORT ?? DEFAULT_PORT)
   const extra = (process.env.LIVERY_DEV_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean)
   const { server, token } = createBridge({ origins: extra, log: (m) => console.log(m) })
