@@ -115,8 +115,8 @@ designer 가 화면별로(같은 틀 안 씌움). 레퍼런스는 핀치 캡처 
 
 ## 첫 배포 (12-08, 사용자 「배포」)
 
-- 앱: Vercel `livery-app`(brainchild-projects), 레포 루트에서 `vercel deploy --prod --scope brainchild-projects`. `vercel.json`(SPA 되돌림·보안 헤더), `.vercelignore`(out·landing 등 뺌). 주소 https://app.livery.brainchild.studio
-- 랜딩: Vercel `livery-landing`, `landing/` 안에서 같은 명령. 주소 https://livery.brainchild.studio
+- 앱: Cloudflare Pages `brainchild-livery-app`(12-27 에 Vercel 에서 옮김, 명령은 맨 아래 「고치고 내보내는 법」). `vercel.json` 의 SPA 되돌림·보안 헤더는 배포 도구가 읽어 옮기므로 지우지 않음. 주소 https://app.livery.brainchild.studio
+- 랜딩: Cloudflare Pages `brainchild-livery`(12-27 에 옮김). 주소 https://livery.brainchild.studio
 - 남은 확인: 실제 Chrome·Safari·Firefox 에서 https 앱 -> 127.0.0.1 브리지(PNA) 연결, og:image 미리보기.
 
 ## 남은 흠 넷 처리 (12-08)
@@ -200,5 +200,8 @@ designer 가 화면별로(같은 틀 안 씌움). 레퍼런스는 핀치 캡처 
 ### 고치고 내보내는 법 (정해진 것)
 - 작업은 이 레포(origin brainchildStudio/livery-archive)에서만. 다른 세션이 같은 폴더에서 동시에 커밋할 수 있으니 커밋 전 `git log` 확인.
 - 공개 레포 brainchildStudio/livery 는 지금 판을 새 커밋 하나로 올림: 공개 레포를 따로 clone -> `git rm -r .` -> `git archive HEAD | tar -x` -> `docs/design/research-internal.md`·`docs/ref/pinch-editor.png` 지움 -> `git add -A` 와 `git add -f out/v2/sheet.png`(공개 .gitignore 가 out/ 을 무시) -> 개인 경로·사내 이름 grep 뒤 커밋·푸시.
-- 앱 배포: 레포 루트에서 `vercel deploy --prod --scope brainchild-projects`. 랜딩은 `landing/` 안에서 같은 명령.
+- 배포는 Cloudflare Pages(12-27 부터). Vercel 에 올리면 주소에 반영되지 않음. 레포 루트에서:
+  - 앱: `pnpm build` 뒤 `node ~/Works_jiyu/.claude/scripts/cf-pages.mjs dist brainchild-livery-app --config vercel.json`
+  - 랜딩: `node ~/Works_jiyu/.claude/scripts/cf-pages.mjs landing brainchild-livery`
+  - 끝에 `--dry` 를 붙이면 올리지 않고 만들 폴더만 봄. `wrangler login` 은 하지 않음(팀 로그인을 덮어씀, 토큰은 도구가 키체인에서 읽음).
 - 브리지를 고치면 `bridge/package.json` 버전을 올리고 게시는 사용자가 맥 터미널에서 `cd lab/livery/bridge && npm publish`(계정 brainchild-studio, 브라우저 승인). 브리지와 앱의 연결 방식(헤더·주소)을 바꾸면 앱 재배포도 같이.

@@ -6,7 +6,7 @@ A static page for Livery. No build step: `index.html` is the whole page. It is i
 - View: `cd landing && python3 -m http.server`
 - Editor captures (`img/editor*.png`, EN and KO) are made from the real app with the example brand Pellam: `pnpm shots:landing` (from the repo root).
 - Links: "Open Livery" goes to https://app.livery.brainchild.studio. The GitHub button is a "coming soon" label until the repo is public. Example addresses on the page use `.example`.
-- Deploy: Vercel project `livery-landing` (brainchild-projects), run `vercel deploy --prod --scope brainchild-projects` from this folder. Domain `livery.brainchild.studio`. First deployed 12-08.
+- Deploy: Cloudflare Pages project `brainchild-livery` (moved from Vercel on 12-27). The command is in `docs/HANDOFF.md`. Domain `livery.brainchild.studio`. First deployed 12-08.
 
 ---
 
@@ -18,4 +18,4 @@ A static page for Livery. No build step: `index.html` is the whole page. It is i
 - 보기: `cd landing && python3 -m http.server`
 - 편집기 캡처는 실제 앱에서 예시 브랜드 Pellam 을 열어 다시 찍습니다: 레포 루트에서 `pnpm shots:landing`.
 - 링크: Open Livery 는 https://app.livery.brainchild.studio, GitHub 버튼은 레포 공개 전까지 「곧 공개」 표시만 둡니다. 페이지 안 예시 주소는 `.example` 입니다.
-- 배포: Vercel 프로젝트 `livery-landing`(brainchild-projects), 이 폴더에서 `vercel deploy --prod --scope brainchild-projects`. 도메인 `livery.brainchild.studio`. 12-08 첫 배포.
+- 배포: Cloudflare Pages 프로젝트 `brainchild-livery`(12-27 에 Vercel 에서 옮김). 명령은 `docs/HANDOFF.md`. 도메인 `livery.brainchild.studio`. 12-08 첫 배포.
