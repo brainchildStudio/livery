@@ -183,8 +183,22 @@ designer 가 화면별로(같은 틀 안 씌움). 레퍼런스는 핀치 캡처 
 - 확인: `npm pack` 뒤 빈 프로젝트에 설치, `npx livery-bridge` 로 켜고 `/status` 200·CORS 헤더·claude·codex 감지까지 봄.
 - 연결 코드 판으로 다시 묶어 확인: 코드 없이 `/status` 401, 코드와 함께 200.
 
-## 다음 세션 시작점 (12-08 밤, 2차)
+## 다음 세션 시작점 (12-08 밤, 3차)
 
-1. **npm 게시(사용자)**: 맥 터미널에서 `cd lab/livery/bridge && npm publish` (계정 brainchild-studio, 브라우저 승인). 게시 뒤 빈 폴더에서 `npx livery-bridge` 한 번.
-2. 앱 재배포: 지금 배포된 app.livery 는 ccccba2 판이라 연결 코드 칸이 없음. 브리지 0.1.0 은 코드를 요구하니 게시와 함께 앱도 다시 배포해야 맞음(`vercel deploy --prod --scope brainchild-projects`).
-3. 그다음: 실제 Chrome·Safari·Firefox 에서 https 앱 -> 127.0.0.1 브리지(PNA)와 연결 코드 붙여 넣기, og:image 미리보기, 남은 흠 셋(브랜드 바탕 대비·밝은 바탕 긴 그림자·변형 카드 회색).
+12-08 밤 끝난 것: 공개 레포와 합침(공개 8d1b937), 앱 재배포(b71f474 판), npm `livery-bridge` 0.1.0 게시(사용자)와 `npx -y livery-bridge@0.1.0` 실행 확인(코드 없이 401, 있으면 200). 첫 게시 때 생긴 0.0.0-stage 자리표시는 지울 수 없으니 무시.
+
+### 사용자가 12-09 에 볼 것 (눈 확인)
+1. 터미널에서 `npx livery-bridge` -> 창에 나온 연결 코드를 https://app.livery.brainchild.studio 설정의 「연결 코드」 칸에 붙여 넣기 -> 연결됨 표시. Chrome·Safari·Firefox 각각(https 앱 -> 127.0.0.1, Private Network Access 허용 창이 뜨는지).
+2. 연결된 채로 브랜드 하나 만들어 AI 6안이 실제로 오는지.
+3. https://livery.brainchild.studio 링크를 메신저에 붙여 og:image 미리보기.
+4. 막히면 브리지 창 로그와 브라우저 콘솔 오류를 다음 세션에 그대로 전달.
+
+### 그 뒤 할 일
+- 확인 결과로 고칠 것 처리.
+- 남은 흠 셋: 브랜드 색 바탕에서 주 색 심볼 대비, 밝은 바탕의 긴 그림자, 변형 카드 회색 미리보기.
+
+### 고치고 내보내는 법 (정해진 것)
+- 작업은 이 레포(origin brainchildStudio/livery-archive)에서만. 다른 세션이 같은 폴더에서 동시에 커밋할 수 있으니 커밋 전 `git log` 확인.
+- 공개 레포 brainchildStudio/livery 는 지금 판을 새 커밋 하나로 올림: 공개 레포를 따로 clone -> `git rm -r .` -> `git archive HEAD | tar -x` -> `docs/design/research-internal.md`·`docs/ref/pinch-editor.png` 지움 -> `git add -A` 와 `git add -f out/v2/sheet.png`(공개 .gitignore 가 out/ 을 무시) -> 개인 경로·사내 이름 grep 뒤 커밋·푸시.
+- 앱 배포: 레포 루트에서 `vercel deploy --prod --scope brainchild-projects`. 랜딩은 `landing/` 안에서 같은 명령.
+- 브리지를 고치면 `bridge/package.json` 버전을 올리고 게시는 사용자가 맥 터미널에서 `cd lab/livery/bridge && npm publish`(계정 brainchild-studio, 브라우저 승인). 브리지와 앱의 연결 방식(헤더·주소)을 바꾸면 앱 재배포도 같이.

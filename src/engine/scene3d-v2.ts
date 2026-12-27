@@ -2,8 +2,8 @@
 // 면은 구멍까지 Shape 로, 선(strokes)은 윤곽(가변 굵기·끝 모양 포함)을 Shape 로 만든 뒤 같은 방식으로 압출함.
 // 조각마다 색 역할(role)이 붙고, 역할이 다르거나 겹치는 조각은 높이를 조금 달리해 겹친 곳이 깜박이지 않게 함
 import * as THREE from 'three'
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { boxOf, resolveMark, type ResolveOpts } from './resolve-v2.ts'
+import { overlaps, softSolid } from './soft-solid.ts'
 import { outlineOf, type MarkV2, type Role } from './stroke-v2.ts'
 
 export interface V2Piece {
@@ -27,13 +27,15 @@ export function v2Pieces(m: MarkV2, o: ResolveOpts = {}): V2Scene {
   const s = Math.min(1.8 / (y1 - y0), 2.0 / (x1 - x0)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2
   const T = ([x, y]: [number, number]): THREE.Vector2 => new THREE.Vector2((x - cx) * s, 1.0 + (cy - y) * s)
   const pieces: V2Piece[] = []
-  const boxes: [number, number, number, number][] = []
+  const placed: { pts: THREE.Vector2[]; box: [number, number, number, number] }[] = []
   const place = (p: Omit<V2Piece, 'z'>, pts: THREE.Vector2[]) => {
     const xs = pts.map((q) => q.x), ys = pts.map((q) => q.y)
     const box: [number, number, number, number] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
-    const over = boxes.filter((b) => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3]).length
-    boxes.push(box)
-    pieces.push({ ...p, z: over * 0.05 })
+    const over = placed.filter(({ box: b, pts: q }) => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3] && overlaps(q, pts)).length
+    placed.push({ pts, box })
+    // 제 폭보다 두꺼우면 기둥처럼 보이므로 폭까지만(작은 점은 공이 됨). 다른 조각 위에 얹힌 것은 묻히지 않게 앞면 자리를 지킴
+    const depth = Math.min(p.depth, box[2] - box[0], box[3] - box[1])
+    pieces.push({ ...p, depth, z: over ? over * 0.05 + (p.depth - depth) / 2 : 0 })
   }
   for (const r of res.regions) {
     const outer = r.rings[0].map(T), shape = new THREE.Shape(outer)
@@ -49,14 +51,12 @@ export function v2Pieces(m: MarkV2, o: ResolveOpts = {}): V2Scene {
   return { pieces, scale: s, size: [(x1 - x0) * s, (y1 - y0) * s] }
 }
 
-/** 둥근 베벨로 말랑하게 압출. 획은 가장 가는 곳의 3분의 1 이하로 베벨을 줄여 윤곽이 뭉개지지 않게 함 */
-export function extrudeSoftV2(p: V2Piece, bevel = 0.1): THREE.BufferGeometry {
-  const depth = p.depth, bev = Math.min(bevel, p.minW * 0.33, depth / 2 - 0.001)
-  const d = Math.max(depth - 2 * bev, 0.001)
-  const g = new THREE.ExtrudeGeometry(p.shape, { depth: d, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 8, curveSegments: 1 })
-  g.translate(0, 0, -d / 2 + p.z)
-  g.deleteAttribute('normal'); g.deleteAttribute('uv')
-  const out = mergeVertices(g, 1e-4)
-  out.computeVertexNormals()
-  return out
+/** 말랑하게 세움. 작은 조각은 두께의 거의 절반까지 둥글려 알약이나 공처럼 됨 */
+export function extrudeSoftV2(p: V2Piece, bevel = 0.17): THREE.BufferGeometry {
+  const g = softSolid(p.shape, p.depth, bevel * (p.depth < 0.5 ? 1.4 : 1))
+  if (g) { g.translate(0, 0, p.z); return g }
+  // 줄일 수 없는 모양(아주 가늘거나 스스로 엇갈림): 베벨 없이 그대로
+  const f = new THREE.ExtrudeGeometry(p.shape, { depth: p.depth, bevelEnabled: false, curveSegments: 1 })
+  f.translate(0, 0, -p.depth / 2 + p.z)
+  return f
 }

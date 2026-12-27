@@ -1,10 +1,10 @@
 // 획 JSON 을 두께 있는 물체로 세워 three.js 로 그림(브라우저 전용). 재질은 클레이·유리·유약·사틴 넷.
 // 틀(소프트박스 환경, 바닥 비침, 조명)은 어제 scene.js 와 같은 결을 새로 짠 것
 import * as THREE from 'three'
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { DARK, accentOf, luminance, type Brand } from './brand.ts'
 import { markShapes } from './mark-shapes.ts'
 import { extrudeSoftV2, v2Pieces } from './scene3d-v2.ts'
+import { softSolid } from './soft-solid.ts'
 import type { Role } from './stroke-v2.ts'
 import { chainStrokes, markBox, strokePoints, SW, type Chain } from './stroke.ts'
 
@@ -187,14 +187,12 @@ function strokePoly(pts: [number, number][], t: number): [number, number][] {
   return [...L, ...R.reverse()].map((v) => [v.x, v.y])
 }
 const shapeOf = (pts: [number, number][]) => { const s = new THREE.Shape(); pts.forEach((p, i) => (i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]))); s.closePath(); return s }
-function extrude(shape: THREE.Shape, depth: number, bev: number) {
-  const d = Math.max(depth - 2 * bev, 0.001)
-  const g = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 6, curveSegments: 64 })
-  g.translate(0, 0, -d / 2)
+// 말랑하게 만들 수 없는 모양에만 씀: 베벨 없이 그대로 세움
+function extrude(shape: THREE.Shape, depth: number) {
+  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 64 })
+  g.translate(0, 0, -depth / 2)
   return g
 }
-// 클레이 느낌: 꼭짓점을 합쳐 노멀을 매끈하게
-const soft = (g: THREE.BufferGeometry) => { g.deleteAttribute('normal'); g.deleteAttribute('uv'); const m = mergeVertices(g, 1e-4); m.computeVertexNormals(); return m }
 
 // 글자·올린 SVG 심볼: 면(과 선)을 그대로 세움. 강조(lit) 없음
 function buildFlat(b: Brand, ms: NonNullable<ReturnType<typeof markShapes>>) {
@@ -210,7 +208,7 @@ function buildFlat(b: Brand, ms: NonNullable<ReturnType<typeof markShapes>>) {
   // 구멍(글자 속 공간)이 작으면 그 폭에 맞춰 더 얇게, 모서리 깎기도 구멍 폭에 비례해 줄임(깊은 우물이 되거나 깔때기로 뭉개지지 않게)
   const add = (shape: THREE.Shape, hole = Infinity) => {
     const d = Math.min(depth, Math.max(0.08, hole * 0.7)), bev = Math.min(glass ? 0.05 : 0.06, d / 5, hole * 0.1)
-    const geo0 = extrude(shape, d, bev), geo = glass ? geo0 : soft(geo0)
+    const geo = softSolid(shape, d, bev) ?? extrude(shape, d)
     geo.setAttribute('aLit', new THREE.BufferAttribute(new Float32Array(geo.getAttribute('position').count), 1))
     group.add(new THREE.Mesh(geo, material(b.finish, c1, c2, false, false)))
   }
