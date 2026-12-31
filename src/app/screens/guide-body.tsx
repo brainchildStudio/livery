@@ -1,7 +1,7 @@
 // GD 본문 여섯 쪽(plan 6절). 색과 글꼴은 그 브랜드의 것을 따름
 import { useState } from 'react'
 import { FONTS, onColor, type Brand } from '../../engine/brand.ts'
-import { t } from '../i18n.ts'
+import { getLang, t } from '../i18n.ts'
 
 export interface GuideFiles { symbol: string; lockupLight: string; lockupDark: string; icon3d: string; iconFlat: string; favicon: string; og: string; card?: { front: string; back: string } }
 interface Row { pair: string; fg: string; bg: string; ratio: number; level: string }
@@ -44,7 +44,7 @@ export function GuideBody({ brand: b, files: f, rows }: { brand: Brand; files: G
   ]
   const css = (s: string) => Object.fromEntries(s.split(';').filter(Boolean).map((kv) => { const [k, ...v] = kv.split(':'); return [k.replace(/-(\w)/g, (_, x: string) => x.toUpperCase()), v.join(':')] }))
   return (
-    <main className="gdr-doc" lang="ko">
+    <main className="gdr-doc" lang={getLang()}>
       <section id="gdr-1" className="gdr-sec gdr-cover">
         <div className="gdr-cover-l">
           <p className="gdr-k"><span>01</span>{t('브랜드 한 줄')}</p>

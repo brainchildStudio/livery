@@ -130,7 +130,9 @@ export function markReport(m: MarkSrc): MarkReport {
     return r
   }
   if (m.kind !== 'monogram') r.notes.push('파비콘은 첫 글자 모노그램으로 바뀜')
-  const ink = inkOf(m), side = Math.max(ink.box[2] - ink.box[0], ink.box[3] - ink.box[1]) + 8
+  const ink = inkOf(m)
+  if (!ink.paths.some((p) => !p.d.includes('A'))) r.errors.push('심볼에 그릴 수 있는 글자가 없음') // 고리만 남은 엠블럼 포함
+  const side = Math.max(ink.box[2] - ink.box[0], ink.box[3] - ink.box[1]) + 8
   let min: number | null = null
   for (const p of ink.paths) {
     if (p.d.includes('A')) continue // 고리는 글자 굵기 점검에서 뺌

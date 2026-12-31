@@ -1,7 +1,8 @@
 // 획 JSON v2 검사: 격자 밖·자기 교차·32px 뭉개짐·16px 구멍 막힘(면은 불리언·합침까지 끝난 최종 모양으로 봄)
+import polygonClipping from 'polygon-clipping'
 import { GRID, type Pt } from './stroke.ts'
 import { resolveMark, type Resolved } from './resolve-v2.ts'
-import { expandMark, flattenSub, W_MAX, W_MIN, widthOf, type MarkV2, type Sub } from './stroke-v2.ts'
+import { expandMark, flattenSub, outlineOf, W_MAX, W_MIN, widthOf, type MarkV2, type Role, type Sub } from './stroke-v2.ts'
 
 const D = Math.PI / 180
 const polyLen = (p: Pt[]) => p.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0)
@@ -14,6 +15,7 @@ export const MAX_AUTHORED = 24
 export const MAX_EXPANDED = 64
 const SKIP = 20
 const CONTACT = 0.8 // 이 틈 이하는 맞닿은 것으로 봄(점을 1 간격으로 뽑으므로 그 정도 오차)
+const SPAN = 3 // 맞닿았다고 보는 최소 길이(56 격자)
 
 type Seg = [Pt, Pt]
 const orient = (a: Pt, b: Pt, c: Pt) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
@@ -49,6 +51,20 @@ function densify(pts: Pt[], closed: boolean, rAt: (s: number, total: number) => 
   }
   if (!closed) out.push({ p: path[path.length - 1], s, r: rAt(s, total) })
   return out
+}
+
+const segDist = ([px, py]: Pt, [ax, ay]: Pt, [bx, by]: Pt) => {
+  const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1)))
+  return Math.hypot(px - ax - t * dx, py - ay - t * dy)
+}
+/** accent 모양과 secondary 모양이 겹치거나 맞닿는지. 두 색이 같으면 한 덩어리로 보임 */
+export function accentMeetsSecondary(m: MarkV2): boolean {
+  const { regions, strokes } = resolveMark(m)
+  const of = (role: Role): Pt[][][] => [...regions.filter((r) => r.ink === role).map((r) => r.rings), ...strokes.filter((s) => s.ink === role).map((s) => [outlineOf(s)])]
+  // a 의 꼭짓점 가운데 b 의 테두리에 붙은 것. 모서리 한 점만 닿은 것은 따로 보이므로 붙은 점들이 SPAN 넘게 퍼져야 맞닿음
+  const stuck = (a: Pt[][], b: Pt[][]) => a.flatMap((g) => g.filter((p) => b.some((h) => h.some((q, i) => segDist(p, q, h[(i + 1) % h.length]) <= CONTACT))))
+  const along = (pts: Pt[]) => pts.some((p) => Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]) > SPAN)
+  return of('accent').some((a) => of('secondary').some((b) => along([...stuck(a, b), ...stuck(b, a)]) || polygonClipping.intersection(a, b).length > 0))
 }
 
 export function validateMarkV2(m: MarkV2): ReportV2 {

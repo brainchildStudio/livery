@@ -1,5 +1,6 @@
 // IA 3절 모델(Brand·Proposal·Version). 엔진의 Brand 는 toEngine 으로 만든다
 import { SAMPLES, normHex, type Brand as EngineBrand, type Colors } from '../engine/brand.ts'
+import { clampText, cleanText, graphemes, NAME_MAX } from '../engine/glyph.ts'
 import { DEFAULT_BG, readMark, strokesOf, type AnyMark, type BgOpt, type BgTone, type MarkSrc } from '../engine/mark.ts'
 
 export type Finish = EngineBrand['finish']
@@ -61,7 +62,8 @@ export interface Version {
 }
 
 export const uid = () => crypto.randomUUID().slice(0, 8)
-export const slugify = (s: string) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+/** zip 폴더 이름·CSS 변수 이름. 한글 같은 글자도 남겨 어느 브랜드인지 알아볼 수 있게 함 */
+export const slugify = (s: string) => [...s.normalize('NFC').trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-/, '')].slice(0, NAME_MAX).join('').replace(/-$/, '')
 
 const FALLBACK_COLORS: Colors = { primary: '#6366f1', secondary: '#a5b4fc', ink: '#111111', paper: '#fafafa' }
 /** 색은 #rrggbb 만 통과. 아니면 null(가져오기는 거절, 저장소 읽기는 safeColors 로 기본색) */
@@ -118,8 +120,9 @@ export function defaultColors(name: string): Colors {
 
 export function newBrand(name: string, line: string): BrandRec {
   const now = Date.now()
+  name = cleanText(name).trim()
   return {
-    id: uid(), name: name.trim(), line: line.trim(), field: '', mood: [], mark: null, bg: { ...DEFAULT_BG },
+    id: uid(), name, line: line.trim(), field: '', mood: [], mark: null, bg: { ...DEFAULT_BG },
     colors: defaultColors(name), type: FONT_PAIRS[0], finish: 'clay', versionId: null, createdAt: now, updatedAt: now,
   }
 }
@@ -134,11 +137,20 @@ export function fromSample(slug: string): BrandRec | null {
   }
 }
 
+/** 이름을 바꿀 때: 옛 이름 그대로였던 워드마크 글자는 함께 바꿈(16자로 잘린 경우 포함) */
+export function followName(mark: MarkSrc | null, from: string, to: string): MarkSrc | null {
+  if (mark?.kind !== 'wordmark') return mark
+  const text = clampText('wordmark', to)
+  return text && clampText('wordmark', mark.text) === clampText('wordmark', from) ? { ...mark, text } : mark
+}
+
 /** 마크가 아직 없으면 null */
 export function toEngine(b: BrandRec): EngineBrand | null {
   if (!b.mark) return null
+  // 고치기 전에 저장된 안 보이는 글자·긴 이름도 로고와 킷에서는 정리해서 씀
+  const name = graphemes(cleanText(b.name)).slice(0, NAME_MAX).join('')
   return {
-    slug: slugify(b.name) || b.id, name: b.name, line: b.line, field: b.field, mood: b.mood,
+    slug: slugify(name) || b.id, name, line: b.line, field: b.field, mood: b.mood,
     colors: b.colors, type: b.type, finish: b.finish, mark: b.mark, no: b.no, bg: b.bg,
   }
 }

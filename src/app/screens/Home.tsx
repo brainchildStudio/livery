@@ -1,12 +1,13 @@
 // HM 홈: 새 브랜드, 이 기기의 브랜드 목록, 예시로 열기
-import { useEffect, useState, type FormEvent } from 'react'
+import { Component, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { SAMPLES } from '../../engine/brand.ts'
+import { cleanText, NAME_MAX } from '../../engine/glyph.ts'
 import { iconFlatSVG } from '../../engine/svg.ts'
 import { Link, navigate, useSearch } from '../../router'
 import { useBridge } from '../bridge.ts'
 import { SERVICE } from '../brand-meta.ts'
 import { createBrand, openSample } from '../flow.ts'
-import { t } from '../i18n.ts'
+import { getLang, t } from '../i18n.ts'
 import { ensureFonts } from '../fonts.ts'
 import { toEngine, type BrandRec } from '../model.ts'
 import { getStore } from '../session.ts'
@@ -22,7 +23,25 @@ function editedAt(ts: number): string {
   if (days <= 0) return t('오늘')
   if (days === 1) return t('어제')
   if (days < 7) return `${days}${t('일 전')}`
-  return `${d.getMonth() + 1}${t('월')} ${d.getDate()}${t('일')}`
+  return getLang() === 'en' ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : `${d.getMonth() + 1}월 ${d.getDate()}일`
+}
+
+/** 카드 하나를 그리다 던져도 홈 전체가 멈추지 않게, 그 칸만 지울 수 있는 칸으로 바꿈 */
+class CardGuard extends Component<{ fallback: ReactNode; children: ReactNode }, { broken: boolean }> {
+  state = { broken: false }
+  static getDerivedStateFromError() { return { broken: true } }
+  render() { return this.state.broken ? this.props.fallback : this.props.children }
+}
+
+function BrandCard({ b }: { b: BrandRec }) {
+  return (
+    <Link to={`/b/${b.id}`}>
+      <Icon3D brand={toEngine(b)} cacheKey={`b:${b.id}:${b.updatedAt}`} px={56} size={256} className="lv-ico" />
+      <b>{b.name}</b>
+      <span className="lv-line">{b.line}</span>
+      <small>{t('고친 날')} {editedAt(b.updatedAt)}</small>
+    </Link>
+  )
 }
 
 export function HomeScreen() {
@@ -36,19 +55,28 @@ export function HomeScreen() {
 
   useEffect(() => { ensureFonts(); getStore().then((s) => s.listBrands()).then(setList) }, [])
 
-  const create = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!name.trim() || aiOff) return
+  // start: AI 연결 없이 만든 브랜드가 편집기에서 열리는 자리(글자 탭 또는 프롬프트 복사 칸)
+  const make = async (start?: 'glyph' | 'prompt') => {
+    if (!cleanText(name).trim()) return
     const rec = await createBrand(await getStore(), name, line)
-    navigate(`/b/${rec.id}`)
+    navigate(`/b/${rec.id}${start ? `?start=${start}` : ''}`)
+  }
+  const create = (e: FormEvent) => {
+    e.preventDefault()
+    void make(aiOff ? 'glyph' : undefined)
   }
   const sample = async (slug: string) => {
     const rec = await openSample(await getStore(), slug)
     if (rec) navigate(`/b/${rec.id}`)
   }
+  const remove = async (id: string) => {
+    if (!window.confirm(t('지우기 확인. 되돌릴 수 없음'))) return
+    await (await getStore()).deleteBrand(id)
+    setList((l) => l?.filter((b) => b.id !== id) ?? null)
+  }
   const cur = SAMPLES[pick] ?? SAMPLES[0]
   const empty = list !== null && list.length === 0
-  const ready = !!name.trim() && !aiOff
+  const ready = !!cleanText(name).trim()
 
   return (
     <div className="lv-home" data-ai={aiOff ? 'off' : 'on'}>
@@ -64,13 +92,6 @@ export function HomeScreen() {
         </div>
       </header>
 
-      {aiOff && (
-        <div className="lv-banner" role="status">
-          <i aria-hidden />
-          <p><b>{t('AI 연결 없음.')}</b> {t('새 브랜드 제안에는 연결 필요. 예시 열기와 저장된 브랜드 편집은 그대로 사용 가능')} <Link to="/settings">{t('설정에서 연결하기')}</Link></p>
-        </div>
-      )}
-
       <main className="lv-main">
         <section className="lv-hero">
           <div className="lv-copy">
@@ -82,15 +103,25 @@ export function HomeScreen() {
               <h2 id="new" className="sr">{t('새 브랜드')}</h2>
               <label>
                 <span>{t('이름')}</span>
-                <input name="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Mossgrain" autoComplete="off" />
+                <input name="name" value={name} maxLength={NAME_MAX} onChange={(e) => setName(e.target.value)} placeholder="Mossgrain" autoComplete="off" />
               </label>
               <label>
                 <span>{t('한 문장')}<small>{line.length}/80</small></span>
                 <input name="line" value={line} maxLength={80} onChange={(e) => setLine(e.target.value)} placeholder={t('동네 빵집의 정기배송, 따뜻하고 단단한 느낌')} autoComplete="off" />
               </label>
               <div className="lv-act">
-                <button type="submit" className="lv-go" disabled={!ready}>{t('심볼 제안 받기')}</button>
-                <p>{aiOff ? t('AI 연결 필요') : t('로그인 없음 · 기기에만 저장')}</p>
+                {aiOff ? (
+                  <>
+                    <button type="submit" className="lv-go" disabled={!ready} data-start="glyph">{t('글자로 시작')}</button>
+                    <button type="button" className="lv-go lv-alt" disabled={!ready} data-start="prompt" onClick={() => make('prompt')}>{t('프롬프트 복사로 시작')}</button>
+                    <p>{t('AI 연결 없이 시작. 6안 자동 제안은 연결 뒤')} <Link to="/settings">{t('설정에서 연결하기')}</Link></p>
+                  </>
+                ) : (
+                  <>
+                    <button type="submit" className="lv-go" disabled={!ready}>{t('심볼 제안 받기')}</button>
+                    <p>{t('로그인 없음 · 기기에만 저장')}</p>
+                  </>
+                )}
               </div>
             </form>
           </div>
@@ -107,7 +138,7 @@ export function HomeScreen() {
             </div>
             <div className="lv-hero-meta">
               <b>{cur.name}</b>
-              <span>{cur.line}</span>
+              <span>{t(cur.line)}</span>
             </div>
             <button type="button" className="lv-open" onClick={() => sample(cur.slug)} data-sample={cur.slug}>{t('열어 보기')}</button>
             <ul className="lv-thumbs" role="tablist" aria-label={t('예시 고르기')}>
@@ -134,12 +165,14 @@ export function HomeScreen() {
             <ul className="lv-list">
               {list.map((b) => (
                 <li key={b.id}>
-                  <Link to={`/b/${b.id}`}>
-                    <Icon3D brand={toEngine(b)} cacheKey={`b:${b.id}:${b.updatedAt}`} px={56} size={256} className="lv-ico" />
-                    <b>{b.name}</b>
-                    <span className="lv-line">{b.line}</span>
-                    <small>{t('고친 날')} {editedAt(b.updatedAt)}</small>
-                  </Link>
+                  <CardGuard fallback={
+                    <div className="lv-broken">
+                      <span><b>{b.name}</b><small>{t('열 수 없는 브랜드')}</small></span>
+                      <button type="button" onClick={() => void remove(b.id)}>{t('삭제')}</button>
+                    </div>
+                  }>
+                    <BrandCard b={b} />
+                  </CardGuard>
                 </li>
               ))}
             </ul>

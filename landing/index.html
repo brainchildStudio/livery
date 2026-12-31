@@ -77,7 +77,7 @@ html[lang=ko] h1,html[lang=ko] h2,html[lang=ko] h3{font-weight:700;letter-spacin
 html[lang=ko] .hero h1{font-size:clamp(38px,6vw,84px)}
 .hero .sub{max-width:600px;margin:0 auto 26px;color:var(--ink2);font-size:18px}
 .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
-.note{font-size:14px;color:var(--ink3)}
+.note{font-size:14px;color:var(--ink3)}.note.need{margin-top:4px;font-size:13px}
 .wall{position:relative;margin-top:40px;text-align:left}
 .say{display:flex;align-items:center;gap:14px;max-width:640px;margin:0 auto 18px;height:56px;padding:0 20px 0 12px;border-radius:var(--pill);border:1px solid var(--line2);background:rgba(0,0,0,.4);font-size:15px}
 .say svg{width:34px;height:34px;flex:none;overflow:visible}
@@ -217,6 +217,7 @@ footer .logo{font-size:16px;color:var(--ink)}footer .logo img{width:20px;height:
     <p class="sub" data-t="sub"></p>
     <div class="cta"><a class="btn" href="https://app.livery.brainchild.studio" data-t="open"></a><a class="btn soft" href="#how" data-t="cta2"></a></div>
     <p class="note" data-t="note"></p>
+    <p class="note need" data-t="need"></p>
 
     <div class="wall" id="wall" aria-label="Demo">
       <div class="say"><svg id="mark" viewBox="0 0 60 60" aria-hidden="true"></svg><span id="typed"></span><i class="caret"></i><span class="st" id="stat"></span></div>
@@ -317,7 +318,7 @@ footer .logo{font-size:16px;color:var(--ink)}footer .logo img{width:20px;height:
       <div class="row"><a class="btn" href="https://app.livery.brainchild.studio" data-t="open"></a><a class="btn soft" href="https://github.com/brainchildStudio/livery" target="_blank" rel="noopener" data-t="gh"></a></div>
     </div>
     <div class="six" aria-label="BrainChild Studio">
-      <div class="slabels"><span style="--k:#62e8b0"><i></i>Harness</span><span style="--k:#ff7a2f"><i></i>Kiln</span><span style="--k:#7488ff"><i></i>Pinch</span><span class="me" style="--k:#e4489b"><i></i>Livery No.04</span><span style="--k:#ffdc4a"><i></i>Wedge</span><span style="--k:#3fd0dd"><i></i>Tech Radar</span><span style="--k:#e45d0e"><i></i>type-to-make</span></div>
+      <div class="slabels"><span style="--k:#62e8b0"><i></i>Fettle</span><span style="--k:#ff7a2f"><i></i>Kiln</span><span style="--k:#7488ff"><i></i>Pinch</span><span class="me" style="--k:#e4489b"><i></i>Livery No.04</span><span style="--k:#ffdc4a"><i></i>Wedge</span><span style="--k:#3fd0dd"><i></i>Tech Radar</span><span style="--k:#e45d0e"><i></i>type-to-make</span></div>
       <div class="stripe six"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
     <footer>
@@ -337,6 +338,7 @@ h1:["<span>Your AI draws the mark.</span><span>Livery makes the kit.</span>","<s
 sub:["One sentence in. The same stripes get painted on the icon, the tab, the share card and the store page.","문장 하나면 시작돼요. 같은 브랜드가 앱 아이콘, 브라우저 탭, 공유 카드, 스토어 화면까지 한 번에 맞춰져요."],
 cta2:["See how it works","만드는 과정 보기"],
 note:["No login, no API key. The AI is the one on your own computer.","로그인도 API 키도 필요 없어요. 그림은 내 컴퓨터의 Claude나 Codex가 그려요."],
+need:["AI drawing needs Node.js 18+, a terminal and Claude Code or Codex. Without them, start from letters or a copied prompt.","AI로 그리려면 Node.js 18 이상, 터미널, Claude Code나 Codex가 필요해요. 없어도 글자나 프롬프트 복사로 시작할 수 있어요."],
 x_icon:["App icon","앱 아이콘"],x_tab:["Favicon","파비콘"],x_og:["Share card","공유 카드"],x_store:["Store","스토어"],
 x_line:["Your AI draws the mark.","AI가 그린 심볼"],x_get:["Get","받기"],
 st_w:["writing","쓰는 중"],st_d:["drawing strokes","획 그리는 중"],st_p:["painting the kit","킷에 적용 중"],st_k:["kit ready","킷 완성"],
@@ -378,15 +380,35 @@ const PN=[["Primary","주색"],["Secondary","보조색"],["Ink","글자색"],["P
 let statKey="";
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function setStat(k){statKey=k;$("#stat").textContent=k?T["st_"+k][lang==="ko"?1:0]:""}
+const APP="https://app.livery.brainchild.studio",isLang=v=>v==="en"||v==="ko";
+/* ?lang= -> 쿠키 -> 저장값 -> 브라우저 언어. 앱(app.)은 저장소가 따로라 고른 언어는 쿠키로 함께 읽음.
+   고른 적이 있을 때만 앱 링크에 ?lang= 을 붙임. 기본 언어까지 넘기면 앱에서 고른 언어를 덮음 */
+let picked=false;
+const saveLang=l=>{
+  picked=true;
+  try{localStorage.setItem("livery:lang",l)}catch{}
+  const d=location.hostname==="livery.brainchild.studio"?"; Domain=livery.brainchild.studio":"";
+  try{document.cookie="livery_lang="+l+"; Path=/; Max-Age=31536000; SameSite=Lax"+d}catch{}
+};
+function firstLang(){
+  const u=new URL(location.href),q=u.searchParams.get("lang");
+  if(isLang(q)){saveLang(q);u.searchParams.delete("lang");history.replaceState(null,"",u);return q}
+  let v=null;
+  try{v=document.cookie.split("; ").find(c=>c.startsWith("livery_lang="))?.slice(12)}catch{}
+  if(!isLang(v))try{v=localStorage.getItem("livery:lang")}catch{}
+  picked=isLang(v);
+  return picked?v:navigator.language.toLowerCase().startsWith("ko")?"ko":"en";
+}
 function setLang(l){
   lang=l;document.documentElement.lang=l;const i=l==="ko"?1:0;
+  if(picked)$$(`a[href^="${APP}"]`).forEach(a=>a.href=`${APP}/?lang=${l}`);
   $$("[data-t]").forEach(e=>{const v=T[e.dataset.t];if(v)e.innerHTML=v[i]});
   $$("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===l));
   const sx=l==="ko"?"-ko":"";$("#edm").srcset=`img/editor-m${sx}.png`;$("#edi").src=`img/editor${sx}.png`;$("#edi").alt=l==="ko"?"Livery 편집기":"Livery editor";
   $("#typed").textContent=BR[cur].sen[i];setStat(statKey);buildPal();
   document.title=l==="ko"?"Livery 리버리 - 심볼은 AI가, 킷은 Livery가":"Livery - Your AI draws the mark. Livery makes the kit.";
 }
-$$("[data-lang]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
+$$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{saveLang(b.dataset.lang);setLang(b.dataset.lang)}));
 
 /* hero: sentence -> strokes -> same stripes painted onto four surfaces */
 let cur=0,run=0;const hero=$("#hero"),wall=$("#wall"),mark=$("#mark"),surfs=$$(".surf",wall);
@@ -432,7 +454,9 @@ $$(".rise,.stripe").forEach(e=>io.observe(e));
 const route=$("#route");
 function prog(){const r=route.getBoundingClientRect(),h=innerHeight;const p=Math.min(1,Math.max(0,(h*.7-r.top)/r.height));route.style.setProperty("--p",reduce?1:p)}
 addEventListener("scroll",prog,{passive:true});addEventListener("resize",prog);
-setLang("en");renderP();prog();play(0);
+setLang(firstLang());renderP();prog();play(0);
+/* 앱에서 언어를 바꾸고 뒤로 돌아온 경우(bfcache) 다시 읽음 */
+addEventListener("pageshow",e=>{if(e.persisted)setLang(firstLang())});
 </script>
 </body>
 </html>

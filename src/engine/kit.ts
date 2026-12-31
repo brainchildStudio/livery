@@ -6,7 +6,7 @@ import { buildStage, renderIcon, renderOG } from './scene3d.ts'
 import { setGlyphFont } from './glyph.ts'
 import { markSVG } from './mark-svg.ts'
 import { LOCKUP_FS, LOCKUP_TRACK, adaptiveFgSVG, faviconSmallSVG, faviconSVG, headerMarkSVG, iconBg, iconFlatSVG, lockupInk, lockupLayout, lockupSVG, markColors, solidSVG, symbolColor, symbolMono, wordmarkLockup, type Orient, type Theme } from './svg.ts'
-import { outlineText, type Outline } from './outline.ts'
+import { nameOutline, needsPretendard, type Outline } from './outline.ts'
 import { cardFiles, cardGuideImages } from './card-kit.ts'
 import { DEFAULT_CARD_SIZE, loadCardFonts, type CardFontBytes, type CardOpts } from './card.ts'
 import type { Files } from './zip.ts'
@@ -58,7 +58,7 @@ async function paletteCanvas(b: Brand): Promise<HTMLCanvasElement> {
   return cv
 }
 
-/** geistSemiBold: Geist SemiBold TTF 바이트. 로고 글자를 윤곽선으로 바꾸는 데만 쓰고 킷에는 넣지 않음. pretendardBold 는 한글 글자 심볼일 때만 필요 */
+/** geistSemiBold: Geist SemiBold TTF 바이트. 로고 글자를 윤곽선으로 바꾸는 데만 쓰고 킷에는 넣지 않음. pretendardBold 는 한글 글자 심볼이거나 이름에 Geist 에 없는 글자가 있을 때 필요 */
 export async function buildKit(b: Brand, fontCss: string, geistSemiBold: ArrayBuffer, pretendardBold?: ArrayBuffer, cardCfg?: { fonts: CardFontBytes; card?: CardOpts }): Promise<Files> {
   setGlyphFont('geist', geistSemiBold)
   if (pretendardBold) setGlyphFont('pretendard', pretendardBold)
@@ -72,7 +72,7 @@ export async function buildKit(b: Brand, fontCss: string, geistSemiBold: ArrayBu
   f['symbol/symbol-mono-white.svg'] = symbolMono(b, '#ffffff')
   f['symbol/symbol-1024.png'] = await png(await svgCanvas(symbolColor(b).replace('<svg ', '<svg width="1024" height="1024" '), 1024, 1024))
   // logo
-  const tw = outlineText(geistSemiBold, b.name, LOCKUP_FS, LOCKUP_TRACK)
+  const tw = nameOutline(geistSemiBold, pretendardBold, b.name, LOCKUP_FS, LOCKUP_TRACK)
   for (const o of ['horizontal', 'vertical'] as Orient[]) for (const t of ['light', 'dark'] as Theme[]) {
     f[`logo/lockup-${o}-${t}.svg`] = lockupSVG(b, o, t, tw)
     f[`logo/lockup-${o}-${t}.png`] = await png(await lockupPNG(b, o, t, tw, 4))
@@ -94,7 +94,7 @@ export async function buildKit(b: Brand, fontCss: string, geistSemiBold: ArrayBu
   f['web/favicon-16.png'] = await png(await svgCanvas(faviconSmallSVG(b, 16), 16, 16))
   f['web/favicon-32.png'] = await png(fav32)
   f['web/apple-touch-180.png'] = await png(await svgCanvas(iconFlatSVG(b, 180), 180, 180))
-  const og = renderOG(stage, { no: b.no, name: b.name, line: b.line, foot: b.no ? 'BrainChild Studio' : b.field, bars: b.no ? ['#de5320', '#34c58a', '#ffb92e', '#7488ff', '#3fd0dd', c.primary] : [c.primary, c.secondary, c.ink, c.paper] })
+  const og = renderOG(stage, { nameFont: needsPretendard(geistSemiBold, b.name) ? 'Pretendard' : 'Geist', no: b.no, name: b.name, line: b.line, foot: b.no ? 'BrainChild Studio' : b.field, bars: b.no ? ['#de5320', '#34c58a', '#ffb92e', '#7488ff', '#3fd0dd', c.primary] : [c.primary, c.secondary, c.ink, c.paper] })
   f['web/og-1200x630.png'] = await png(og)
   f['web/header-mark.svg'] = headerMarkSVG(b)
   f['web/header-mark.png'] = await png(await svgCanvas(symbolMono(b, c.primary).replace('<svg ', '<svg width="128" height="128" '), 128, 128))
@@ -118,7 +118,7 @@ export async function buildKit(b: Brand, fontCss: string, geistSemiBold: ArrayBu
   f['guide/brand-guide.html'] = guideHTML(b, assets(FONT_LINKS))
   f['__guide-pdf.html'] = guideHTML(b, assets(fontCss))
   f['brand.json'] = brandJSON(b, cardCfg?.card?.size)
-  f['README.txt'] = readme(b, !!cardCfg?.card)
+  f['README.txt'] = readme(b, !!cardCfg?.card, needsPretendard(geistSemiBold, b.name) ? 'Pretendard' : 'Geist')
   stage.renderer.dispose()
   return f
 }

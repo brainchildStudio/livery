@@ -1,6 +1,6 @@
 // 심볼 패널의 「글자」「올리기」 탭
 import { useRef, useState } from 'react'
-import { clampText, fontFor, GLYPH_LIMIT, graphemes, hasGlyphFont, missingGlyphs } from '../../engine/glyph.ts'
+import { clampText, drawable, fontFor, GLYPH_LIMIT, graphemes, hasGlyphFont, missingGlyphs } from '../../engine/glyph.ts'
 import type { MarkFont, MarkSrc, TextSrc } from '../../engine/mark.ts'
 import { cleanSvg, SvgReject, SVG_MAX_BYTES } from '../../engine/svg-clean.ts'
 import { t } from '../i18n.ts'
@@ -10,12 +10,12 @@ type TextKind = TextSrc['kind']
 const KINDS: [TextKind, string][] = [['monogram', '모노그램'], ['emblem', '엠블럼'], ['wordmark', '워드마크']]
 const FONT_LABEL: Record<MarkFont, string> = { geist: 'Geist', pretendard: 'Pretendard' }
 
-const initial = (name: string) => graphemes(name.trim().replace(/\s+/g, ''))[0]?.toUpperCase() ?? ''
+const initial = (name: string) => clampText('monogram', name).toUpperCase()
 /** 종류를 바꿀 때 문구를 이어 가되 그 종류의 글자 수 한도에 맞춤. 비어 있으면 이름에서 */
 function seedText(kind: TextKind, prev: string, name: string) {
   const text = clampText(kind, prev)
   if (text) return text
-  return kind === 'wordmark' ? clampText(kind, name) : kind === 'emblem' ? clampText(kind, graphemes(name.replace(/\s+/g, '')).slice(0, 2).join('').toUpperCase()) : initial(name)
+  return kind === 'wordmark' ? clampText(kind, name) : kind === 'emblem' ? graphemes(clampText('emblem', name)).slice(0, 2).join('').toUpperCase() : initial(name)
 }
 
 export function GlyphTab({ mark, name, locked, onSet }: { mark: MarkSrc | null; name: string; locked: boolean; onSet: (m: MarkSrc) => Promise<void> }) {
@@ -33,7 +33,8 @@ export function GlyphTab({ mark, name, locked, onSet }: { mark: MarkSrc | null; 
     const m: TextSrc = k === 'emblem' ? { kind: 'emblem', text: clean, font: f, ring: r } : { kind: k, text: clean, font: f }
     const my = ++seq.current
     setBusy(true)
-    try { await loadGlyphFonts(m); if (my === seq.current) await onSet(m) } finally { if (my === seq.current) setBusy(false) }
+    // 그릴 수 없는 글자(이모지·한자만)는 저장하지 않음. 아래 「글꼴에 없는 글자」가 이유를 알림
+    try { await loadGlyphFonts(m); if (my === seq.current && drawable(m)) await onSet(m) } finally { if (my === seq.current) setBusy(false) }
   }
   const pickKind = (k: TextKind) => { const tx = seedText(k, text, name); setKind(k); setText(tx); void commit(k, tx, font, ring) }
   const shown = clampText(kind, text)
@@ -42,7 +43,7 @@ export function GlyphTab({ mark, name, locked, onSet }: { mark: MarkSrc | null; 
   const limit = GLYPH_LIMIT[kind]
 
   return (
-    <div className="ev-attr sy-tab" role="tabpanel" aria-label={t('글자')}>
+    <div className="ev-attr sy-tab">
       <section>
         <h3>{t('종류')}</h3>
         <div className="ev-seg" role="group" aria-label={t('종류')}>
@@ -97,7 +98,7 @@ export function UploadTab({ mark, locked, onSet }: { mark: MarkSrc | null; locke
   const has = mark?.kind === 'svg'
 
   return (
-    <div className="ev-attr sy-tab" role="tabpanel" aria-label={t('올리기')}>
+    <div className="ev-attr sy-tab">
       <section>
         <h3>{t('SVG 올리기')}<small>200KB</small></h3>
         <label className={`sy-drop${drag ? ' over' : ''}${locked ? ' off' : ''}`}

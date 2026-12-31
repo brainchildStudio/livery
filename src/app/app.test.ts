@@ -9,7 +9,7 @@ import { makeFakeAdapter, variants } from './ai.ts'
 import { FIXED_MARKS } from './ai-samples.ts'
 import { SERVICE } from './brand-meta.ts'
 import { brandChecks } from './checks.ts'
-import { createBrand, editBrand, isDirty, openSample, pickProposal, proposeFor, restoreVersion, revert, saveVersion, varyFor } from './flow.ts'
+import { createBrand, editBrand, followMark, isDirty, openSample, pickProposal, proposeFor, restoreVersion, revert, saveVersion, varyFor } from './flow.ts'
 import { packKit, KIT_PDF } from './kit-build.ts'
 import { toEngine } from './model.ts'
 import { openStore } from './store.ts'
@@ -98,8 +98,54 @@ describe('흐름: 새 브랜드 -> 6안 -> 고르기 -> 속성 -> 판', () => {
     rec = await revert(s, rec) // 깨끗하면 부모 판으로
     expect(rec.finish).toBe('clay'); expect(rec.versionId).toBe(v1)
     const old = (await s.listVersions(rec.id)).find((v) => v.note === '유약')!
+    const count = (await s.listVersions(rec.id)).length
     rec = await restoreVersion(s, rec, old)
     expect(rec.finish).toBe('glaze')
+    expect(await s.listVersions(rec.id)).toHaveLength(count) // 바뀐 것이 없으면 판을 더 만들지 않음
+    // 저장 안 한 변경은 돌아가기 전에 판으로 남음
+    rec = await editBrand(s, rec, { finish: 'satin' })
+    rec = await restoreVersion(s, rec, (await s.getVersion(v1))!)
+    expect(rec.finish).toBe('clay'); expect(rec.versionId).toBe(v1)
+    const kept = (await s.listVersions(rec.id)).find((v) => v.note === '돌아가기 전 자동 저장')!
+    expect(kept.snapshot.finish).toBe('satin')
+    expect((await restoreVersion(s, rec, kept)).finish).toBe('satin')
+  })
+
+  it('낡은 값으로 저장해도 그 사이 바뀐 다른 칸을 덮지 않음', async () => {
+    const s = await fresh()
+    const old = await createBrand(s, 'Acme', '')
+    await Promise.all([
+      editBrand(s, old, { finish: 'glass' }), editBrand(s, old, { line: '새 설명' }),
+      editBrand(s, old, { colors: { primary: '#3a73ff' } }), editBrand(s, old, { colors: { accent: '#112233' } }),
+    ])
+    const now = (await s.getBrand(old.id))!
+    expect([now.finish, now.line, now.colors.primary, now.colors.accent]).toEqual(['glass', '새 설명', '#3a73ff', '#112233'])
+  })
+
+  it('이름을 따라 바꿀 심볼: 그 사이 이름이나 심볼이 바뀌었으면 두고, 아니면 심볼만 바꿈', async () => {
+    const s = await fresh()
+    const from = { kind: 'wordmark', text: 'Acme', font: 'geist' } as const
+    let rec = await editBrand(s, await createBrand(s, 'Acme', ''), { mark: from })
+    const to = { ...from, text: '한소리' }
+    expect(await followMark(s, rec.id, '한소리', from, to)).toBeNull()
+    await editBrand(s, rec, { name: '한소리' }); await editBrand(s, rec, { finish: 'glass' })
+    rec = (await followMark(s, rec.id, '한소리', from, to))!
+    expect([rec.mark, rec.finish, rec.name]).toEqual([to, 'glass', '한소리'])
+    expect(await followMark(s, rec.id, '한소리', from, to)).toBeNull()
+  })
+
+  it('판에 없는 심볼은 제안을 고르기 전에 판으로 남음', async () => {
+    const s = await fresh()
+    let rec = await createBrand(s, 'Acme', '')
+    const list = await proposeFor(s, ai, rec)
+    rec = await pickProposal(s, rec, list[0])
+    expect(await s.listVersions(rec.id)).toHaveLength(1) // 심볼이 없던 때는 남길 것이 없음
+    const word = { kind: 'wordmark', text: 'Acme', font: 'geist' } as const
+    rec = await editBrand(s, rec, { mark: word })
+    rec = await pickProposal(s, rec, list[1])
+    const kept = (await s.listVersions(rec.id)).find((v) => v.note === '제안 고르기 전 자동 저장')!
+    expect(kept.snapshot.mark).toEqual(word)
+    expect((await revert(s, rec)).mark).toEqual(word)
   })
 
   it('변형 4안을 저장하고 예시 셋을 열 수 있음', async () => {

@@ -83,21 +83,5 @@ export const SAMPLES: SampleBrand[] = [
   },
 ]
 
-const toHsl = (h: string): [number, number, number] => {
-  const [r, g, b] = hex(h), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn
-  if (!d) return [0, 0, l]
-  const s = d / (1 - Math.abs(2 * l - 1))
-  const hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4
-  return [(hh * 60 + 360) % 360, s, l]
-}
-const fromHsl = (h: number, s: number, l: number) => {
-  const a = s * Math.min(l, 1 - l)
-  const f = (n: number) => { const k = (n + h / 30) % 12; return Math.round((l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255).toString(16).padStart(2, '0') }
-  return `#${f(0)}${f(8)}${f(4)}`
-}
-/** 강조색(accent). 없으면 주색에서 색상을 크게 돌려 또렷한 한 색을 만듦(색상 +150도) */
-export function accentOf(c: Colors): string {
-  if (c.accent) return c.accent
-  const [h, s, l] = toHsl(c.primary)
-  return fromHsl((h + 150) % 360, Math.max(0.7, Math.min(s, 0.95)), l < 0.45 ? 0.62 : 0.55)
-}
+/** 강조색(accent). 따로 고른 값이 없으면 보조색과 같음. 화면 미리보기와 킷이 모두 이 함수를 씀 */
+export const accentOf = (c: Colors): string => c.accent ?? c.secondary

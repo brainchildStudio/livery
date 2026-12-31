@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import { DARK, accentOf, luminance, type Brand } from './brand.ts'
 import { markShapes } from './mark-shapes.ts'
+import { graphemes } from './outline.ts'
 import { extrudeSoftV2, v2Pieces } from './scene3d-v2.ts'
 import { softSolid } from './soft-solid.ts'
 import type { Role } from './stroke-v2.ts'
@@ -372,7 +373,7 @@ export function renderIcon(S: Stage, size: number, ss = 2): HTMLCanvasElement {
   return cv
 }
 
-export interface OGText { no?: string; name: string; line: string; foot: string; bars: string[] }
+export interface OGText { no?: string; name: string; nameFont?: 'Geist' | 'Pretendard'; line: string; foot: string; bars: string[] }
 
 /** OG 1200x630: 검은 바탕, 오른쪽 물체, 왼쪽 이름·한 줄 */
 export function renderOG(S: Stage, t: OGText, w = 1200, h = 630, ss = 2): HTMLCanvasElement {
@@ -389,8 +390,12 @@ export function renderOG(S: Stage, t: OGText, w = 1200, h = 630, ss = 2): HTMLCa
   const L = 84, maxW = 500
   x.textBaseline = 'top'
   // 이름 크기: 긴 이름은 폭에 맞춰 줄임
-  let fs = 84; x.font = `620 ${fs}px "Geist"`; x.letterSpacing = `${-fs * 0.038}px`
-  while (x.measureText(t.name).width > maxW && fs > 48) { fs -= 4; x.font = `620 ${fs}px "Geist"`; x.letterSpacing = `${-fs * 0.038}px` }
+  const face = `"${t.nameFont ?? 'Geist'}"`
+  let fs = 84; x.font = `620 ${fs}px ${face}`; x.letterSpacing = `${-fs * 0.038}px`
+  while (x.measureText(t.name).width > maxW && fs > 48) { fs -= 4; x.font = `620 ${fs}px ${face}`; x.letterSpacing = `${-fs * 0.038}px` }
+  // 가장 작은 크기로도 넘치면 물체를 덮지 않게 말줄임
+  let title = t.name
+  for (const g = graphemes(t.name); g.length > 1 && x.measureText(title).width > maxW;) { g.pop(); title = `${g.join('').trimEnd()}…` }
   x.font = '450 30px "Pretendard"'; x.letterSpacing = '-0.4px'
   const lines: string[] = []; let cur = ''
   const toks = t.line.includes(' ') ? t.line.split(/(?<= )/) : [...t.line]
@@ -399,7 +404,7 @@ export function renderOG(S: Stage, t: OGText, w = 1200, h = 630, ss = 2): HTMLCa
   const lh = 40, blockH = (t.no ? 56 : 0) + fs * 1.04 + 22 + lines.length * lh
   let y = (h - 70 - blockH) / 2 + 10
   if (t.no) { x.fillStyle = col; x.font = '500 24px "Geist Mono"'; x.letterSpacing = '1.5px'; x.fillText('No.' + t.no, L, y); y += 56 }
-  x.fillStyle = '#f4f1ec'; x.font = `620 ${fs}px "Geist"`; x.letterSpacing = `${-fs * 0.038}px`; x.fillText(t.name, L - 4, y); y += fs * 1.04 + 22
+  x.fillStyle = '#f4f1ec'; x.font = `620 ${fs}px ${face}`; x.letterSpacing = `${-fs * 0.038}px`; x.fillText(title, L - 4, y); y += fs * 1.04 + 22
   x.fillStyle = '#b4aea6'; x.font = '450 30px "Pretendard"'; x.letterSpacing = '-0.4px'
   for (const ln of lines) { x.fillText(ln, L, y); y += lh }
   const by = h - 46 - 20

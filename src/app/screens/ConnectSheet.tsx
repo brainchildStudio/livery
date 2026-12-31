@@ -1,6 +1,6 @@
 // F12 연결 시트: AI 가 필요한 일을 브리지 없이 눌렀을 때. 연결되면 편집기가 하던 일을 자동으로 이어 감
-import { useLang } from '../i18n.ts'
-import type { BridgeStatus } from '../bridge.ts'
+import { t, useLang } from '../i18n.ts'
+import { getToken, type BridgeStatus } from '../bridge.ts'
 import type { BrandRec, Proposal } from '../model.ts'
 import { JOB_LABEL, type Job } from '../resume.ts'
 import { ConnectGuide } from './connect.tsx'
@@ -19,14 +19,14 @@ export function ConnectSheet({ job, status, rec, onRefresh, onClose, onManual }:
       <div className="ai2-sheet st2-root" data-state={state} role="dialog" aria-modal="true" aria-labelledby="ai2-sheet-h">
         <header className="ai2-sheet-h">
           <h2 id="ai2-sheet-h">{L('AI 연결 필요', 'Connect an AI')}</h2>
-          <p>{L(`${JOB_LABEL[job.kind]} 대기 중. 연결되면 자동으로 이어 감`, `Waiting: ${JOB_LABEL[job.kind]}. It continues by itself once connected`)}</p>
+          <p>{L(`${JOB_LABEL[job.kind]} 대기 중. 연결되면 자동으로 이어 감`, `Waiting: ${t(JOB_LABEL[job.kind])}. It continues by itself once connected`)}</p>
         </header>
         <ConnectGuide />
         <div className="st2-live" role="status" aria-live="polite">
           <span className="st2-pulse" aria-hidden />
           <div className="st2-live-t">
             <small>{L('브리지', 'Bridge')}</small>
-            <strong>{status.state === 'error' ? status.message : L('연결 확인 중, 6초마다', 'Checking every 6 seconds')}</strong>
+            <strong>{status.state === 'error' ? t(status.message) : getToken() ? L('연결 확인 중, 6초마다', 'Checking every 6 seconds') : L('연결 코드 넣기 전', 'No connection code yet')}</strong>
           </div>
           <button type="button" className="st2-ghost" onClick={onRefresh}>{L('다시 확인', 'Check now')}</button>
         </div>

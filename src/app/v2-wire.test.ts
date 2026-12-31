@@ -28,11 +28,10 @@ describe('v2 연결', () => {
     const multi = readMark({ ...leaf, fills: [...leaf.fills, { mod: 'circle', at: [22, 22], s: 12, ink: 'accent' }] })!
     expect(markSVG(multi, { color: '#111111', accent: '#222222', tone: '#ff0000', size: 64 })).toContain('#ff0000')
   })
-  it('accentOf: 있으면 그대로, 없으면 주 색에서 만듦', () => {
+  it('accentOf: 따로 고른 값이 있으면 그대로, 없으면 보조색', () => {
     const c = { primary: '#2f8f6b', secondary: '#9bd9b8', ink: '#10261d', paper: '#f1f6f1' }
     expect(accentOf({ ...c, accent: '#ff7aa8' })).toBe('#ff7aa8')
-    expect(accentOf(c)).toMatch(/^#[0-9a-f]{6}$/)
-    expect(accentOf(c)).not.toBe(c.primary)
+    expect(accentOf(c)).toBe(c.secondary)
   })
   it('외곽선 판이 속이 찬 면보다 작음(네 잎 클로버)', () => {
     const m = LIBRARY_V2.find((x) => x.id === 'clover-four')!.mark

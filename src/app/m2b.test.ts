@@ -40,8 +40,10 @@ describe('F12 이어 가기 상태 흐름', () => {
   })
   it('브리지 꺼짐 -> getAdapter null(시트가 뜸) -> 켜짐 -> 어댑터가 생겨 맡긴 일을 돌림', async () => {
     const on = { ok: true, busy: 0, agents: { claude: { installed: true, version: '1', models: [] }, codex: { installed: false, version: null, models: [] } } }
-    let up = false
+    let up = false, token = '', calls = 0
+    vi.stubGlobal('localStorage', { getItem: (k: string) => (k === 'livery:bridge-token' && token) || null, setItem() {}, removeItem() {} })
     vi.stubGlobal('fetch', async (url: string) => {
+      calls++
       if (!up) throw new TypeError('connection refused')
       if (String(url).endsWith('/status')) return { ok: true, json: async () => on }
       return { ok: true, json: async () => ({ text: reply([good[0]]) }) }
@@ -51,6 +53,9 @@ describe('F12 이어 가기 상태 흐름', () => {
     parked = { kind: 'propose' } // 편집기가 맡겨 둠
     expect(takeJob(parked, false).run).toBeNull()
     up = true // 6초 폴링이 켜짐을 봄
+    expect(await getAdapter()).toBeNull()
+    expect(calls).toBe(0) // 연결 코드가 없으면 내 컴퓨터를 조회하지 않음
+    token = 'code'
     const ai = await getAdapter()
     expect(ai).not.toBeNull()
     const step = takeJob(parked, true)

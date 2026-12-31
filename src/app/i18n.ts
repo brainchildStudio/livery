@@ -1,4 +1,4 @@
-// 한국어 먼저. 영어 사전은 편집기 화면 문구만 채움. 없는 키는 한국어로 되돌아감
+// 한국어 문구가 키. 영어 사전에 없는 키는 한국어로 되돌아감
 import { useEffect, useState } from 'react'
 
 export type Lang = 'ko' | 'en'
@@ -12,7 +12,6 @@ const en: Record<string, string> = {
   '고르기': 'Select',
   '3D 그리는 중': 'Rendering 3D',
   '만드는 중': 'Working',
-  '준비 중': 'Coming soon',
   '불러오는 중': 'Loading',
   '이 기기에 없는 브랜드': 'Brand not on this device',
   '홈으로': 'Back home',
@@ -91,9 +90,6 @@ const en: Record<string, string> = {
   '저장 판으로': 'Back to saved',
   'AI가 보는 중': 'AI is reviewing',
   'AI 고치기': 'AI refine',
-  '평면': 'Flat',
-  '돌리기': 'Rotate',
-  '실제 크기': 'Actual size',
   '속성': 'Attributes',
   '점검': 'Checks',
   '판': 'Versions',
@@ -110,14 +106,7 @@ const en: Record<string, string> = {
   '그라데이션': 'Gradient',
   '글꼴 짝': 'Font pair',
   '제목 · 본문': 'Heading · Body',
-  '굵기': 'Weight',
-  '끝 모양': 'Ends',
-  '모서리': 'Corners',
-  '각도 · 빛': 'Angle · Light',
-  '각도': 'Angle',
-  '빛': 'Light',
   '남은 점검 없음': 'No open checks',
-  '안전한 것 고치기': 'Fix safe ones',
   '남은 점검이 있어도 킷 받기는 막지 않음': 'Open checks never block the kit download',
   '지시 한 줄': 'One-line instruction',
   '예: 더 둥글게': 'e.g. Make it rounder',
@@ -143,7 +132,7 @@ const en: Record<string, string> = {
   '고치는 중': 'editing',
   'AI 연결됨': 'AI connected',
   'AI 연결 없음': 'No AI connection',
-  '시트': 'Sheets',
+  '아래 메뉴': 'Bottom menu',
   '앱 아이콘 3D': '3D app icon',
   '로고': 'Logo',
   '작은 크기': 'Small sizes',
@@ -156,6 +145,9 @@ const en: Record<string, string> = {
   '주': 'Primary',
   '보조': 'Secondary',
   '예시에서 열기': 'Opened from example',
+  '돌아가기 전 자동 저장': 'Autosaved before going back',
+  '제안 고르기 전 자동 저장': 'Autosaved before picking a suggestion',
+  'AI 적용 전 자동 저장': 'Autosaved before the AI change',
   'AI 없이 쓰기': 'Without AI',
   '6안 중 검사 탈락': 'Of 6, failed checks:',
   '한 줄이 계단처럼 올라감. 앞으로 나아가는 느낌': 'One line climbing like stairs. A sense of moving forward',
@@ -201,9 +193,234 @@ const en: Record<string, string> = {
   '명함 앞·뒤, 이름과 직함 자리는 비워 둔 예시': 'Business card front and back, name and title left as placeholders',
   '명함 앞면': 'Card front',
   '명함 뒷면': 'Card back',
+  '면': 'Fill',
+  '이름과 설명': 'Name and line',
+  '빠진 파일': 'Missing files',
+  '킷 받기': 'Get the kit',
+  '심볼을 먼저 고르기': 'Pick a symbol first',
+  '받기 완료': 'Downloaded',
+  '개 파일': ' files',
+  '가이드 화면에서 인쇄 · PDF로 저장': 'Print from the guide screen and save as PDF',
+  '이 판 기준으로 킷 만들기': 'Build the kit from this version',
+  '받기는 막지 않음': 'You can still download',
+  '목록 보기': 'Show list',
+  '편집기에서 점검 보기': 'Review checks in the editor',
+  '킷 조각': 'Kit parts',
+  '모두 해제': 'Clear all',
+  '모두 선택': 'Select all',
+  'zip 안': 'Inside the zip',
+  'PDF는 이 브라우저에서 만들 수 없음. 가이드 화면에서 인쇄 · PDF로 저장': 'This browser cannot build the PDF. Print from the guide screen and save as PDF',
+  '묶는 중': 'Packing',
+  '받은 파일은 브라우저 다운로드 폴더에 저장': 'Saved to your browser\'s download folder',
+  '이 기기 안에서 묶는 중, 파일은 밖으로 나가지 않음': 'Packing on this device. Files stay here',
+  '조각': 'Parts',
+  '개 선택': ' selected',
+  '다시 받기': 'Download again',
+  '가이드 열기': 'Open guide',
+  '다시 시도': 'Try again',
+  'zip 받기': 'Download zip',
+  '위치': 'Position',
+  '가이드': 'Guide',
+  '편집기로': 'Back to editor',
+  '인쇄 · PDF로 저장': 'Print or save as PDF',
+  '가이드를 열 수 없음': 'Cannot open the guide',
+  '브랜드는 만든 기기의 브라우저에만 저장됨': 'Brands are saved only in the browser where they were made',
+  '가이드 만드는 중': 'Building the guide',
+  '3D 앱 아이콘을 그리는 중이라 몇 초 걸림': 'Rendering the 3D app icon takes a few seconds',
+  '가이드 차례': 'Guide contents',
+  '오늘': 'today',
+  '어제': 'yesterday',
+  '일 전': ' days ago',
+  '심볼은 AI가,': 'AI draws the symbol.',
+  '킷은 Livery가.': 'Livery makes the kit.',
+  '이름과 한 문장이면 심볼 6안 도착. 앱 아이콘, 파비콘, 공유 카드까지 한 벌로 묶음': 'A name and one sentence bring six symbols. App icon, favicon and share card come packed as one set',
+  '새 브랜드': 'New brand',
+  '한 문장': 'One sentence',
+  '동네 빵집의 정기배송, 따뜻하고 단단한 느낌': 'Bread delivery from a neighborhood bakery, warm and solid',
+  '글자로 시작': 'Start with letters',
+  '프롬프트 복사로 시작': 'Start by copying a prompt',
+  'AI 연결 없이 시작. 6안 자동 제안은 연결 뒤': 'Starts without an AI connection. Six automatic proposals need one',
+  '설정에서 연결하기': 'Connect in settings',
+  '심볼 제안 받기': 'Get symbols',
+  '로그인 없음 · 기기에만 저장': 'No login. Saved on this device only',
+  '예시로 열어 보기': 'Open an example',
+  'AI 없이': 'No AI',
+  '열어 보기': 'Open',
+  '예시 고르기': 'Pick an example',
+  '이 기기의 브랜드': 'Brands on this device',
+  '이 기기에만 저장': 'Saved on this device only',
+  '저장된 브랜드 없음': 'No saved brands',
+  '만든 브랜드는 이곳에 쌓임. 처음이면 위 예시부터 열어 보기': 'Your brands show up here. New here? Open an example above',
+  '고친 날': 'Edited',
+  '설계 판': 'Design boards',
+  '프롬프트 복사됨. 자기 AI에 붙여 넣기': 'Prompt copied. Paste it into your AI',
+  '붙여 넣은 안 적용됨': 'Pasted proposals applied',
+  '프롬프트 복사': 'Copy prompt',
+  '복사하지 못함. 브라우저의 복사 권한 확인': 'Could not copy. Check the clipboard permission in your browser',
+  'AI 답의 획 JSON': 'Stroke JSON from your AI',
+  '붙여 넣은 획 적용': 'Apply pasted strokes',
+  'CLI 기본값': 'CLI default',
+  '브랜드': 'Brands:',
+  '심볼 6안 제안': '6 symbol proposals',
+  '지시 적용': 'Apply instruction',
+  '개 내보냄': ' exported',
+  '개 가져옴': ' imported',
+  '이 기기 데이터 지움': 'Data on this device erased',
+  '확인 중': 'Checking',
+  '오류': 'Error',
+  'AI 연결': 'AI connection',
+  '언어': 'Language',
+  '이 기기 데이터': 'Data on this device',
+  '정보': 'About',
+  '설정': 'Settings',
+  '브리지는 이 컴퓨터의 Claude Code, Codex를 부르는 작은 프로그램. 로그인, API 키, 우리 서버 없음': 'The bridge is a small program that calls Claude Code or Codex on this computer. No login, no API key, no server of ours',
+  '다시 확인': 'Check again',
+  '모델': 'Model',
+  '켜짐 (개발용 가짜 AI)': 'On (fake AI for development)',
+  '켜짐. 설치된 Claude Code, Codex 없음': 'On, but neither Claude Code nor Codex is installed',
+  '터미널에서 실행한 채로 두기': 'Keep it running in the terminal',
+  'AI 고르기': 'Choose AI',
+  '설치 안 됨': 'Not installed',
+  '기본값: Claude Code는 Sonnet, Codex는 CLI 기본값': 'Default: Sonnet for Claude Code, the CLI default for Codex',
+  '브라우저에만 저장됨': 'Saved in this browser only',
+  '저장된 브랜드': 'Saved',
+  '개': ' brands',
+  '브랜드 백업 내보내기': 'Export brand backup',
+  '백업 가져오기': 'Import backup',
+  '지우기 확인. 되돌릴 수 없음': 'Confirm erase. This cannot be undone',
+  '취소': 'Cancel',
+  '이 기기 데이터 지우기': 'Erase data on this device',
+  '라이선스': 'License',
+  '공개 때 연결': 'Linked at release',
+  '복사됨': 'Copied',
+  '복사': 'Copy',
+  '브랜드 한 줄': 'Brand line',
+  '3D 앱 아이콘': '3D app icon',
+  '심볼과 로고': 'Symbol and logo',
+  '선 굵기가 일정한 심볼': 'A symbol with even strokes',
+  '밝은 바탕용': 'For light backgrounds',
+  '어두운 바탕용': 'For dark backgrounds',
+  '최소 크기': 'Minimum size',
+  '심볼 16px 이상, 가로 로고 96px 이상': 'Symbol 16px or more, horizontal logo 96px or more',
+  '여백': 'Clear space',
+  '심볼 높이의 4분의 1 이상 비움': 'Keep at least a quarter of the symbol height clear',
+  '다크 · 라이트': 'Dark and light',
+  '어두운 바탕에는 dark 로고, 밝은 바탕에는 light 로고': 'Use the dark logo on dark backgrounds and the light logo on light ones',
+  '색 다섯, 비율은 바탕이 가장 큼': 'Five colors, background takes the most',
+  '주색': 'Primary',
+  '심볼 · 버튼 · 강조': 'Symbol, buttons, emphasis',
+  '강조색': 'Accent',
+  '심볼 끝 빛 · 작은 표시': 'Small highlights',
+  '글자색': 'Text color',
+  '밝은 바탕의 글자': 'Text on light backgrounds',
+  '종이색': 'Paper',
+  '앱 · 공유 카드 바탕': 'App and share card background',
+  '바탕 60, 종이 20, 주색 15, 강조색 5': 'Background 60, paper 20, primary 15, accent 5',
+  '바탕 60 · 종이 20 · 주색 15 · 강조색 5': 'Background 60, paper 20, primary 15, accent 5',
+  '짝': 'Pair',
+  '견본': 'Sample',
+  '대비': 'Contrast',
+  '판정': 'Rating',
+  '제목은': 'Headings in',
+  ', 본문은': ', body in',
+  '제목': 'Heading',
+  '본문': 'Body',
+  '글꼴 파일은 킷에 넣지 않음, 위 주소에서 내려받기': 'Font files are not in the kit. Download them from the links above',
+  '부제': 'Subheading',
+  '캡션': 'Caption',
+  '공유 카드 1200x630': 'Share card 1200x630',
+  '이렇게 쓰지 마세요': 'Do not use it like this',
+  '심볼은 이 네 가지로 바꾸지 않음': 'Do not change the symbol in these four ways',
+  '헷갈릴 때': 'When in doubt',
+  'symbol 폴더의 파일을 그대로 가져다 쓰기. 다시 그리지 않음': 'Use the files in the symbol folder as they are. Do not redraw them',
+  'Livery로 만든 브랜드 가이드': 'Brand guide made with Livery',
+  '가로 · 세로 비율 바꾸기': 'Stretching it',
+  '정해진 색 밖의 색으로 바꾸기': 'Using other colors',
+  '그림자 · 광택 덧붙이기': 'Adding shadows or gloss',
+  '돌리거나 뒤집기': 'Rotating or flipping',
+  '연결 코드가 맞지 않음. 브리지 창에 나온 코드를 다시 붙여 넣기': 'Wrong connection code. Paste the code from the bridge window again',
+  '브리지 답을 읽지 못함': 'Could not read the bridge reply',
+  '브리지에 연결되지 않음': 'Not connected to the bridge',
+  '붙여 넣은 글에서 획 JSON 을 읽지 못함': 'No stroke JSON found in the pasted text',
+  '붙여 넣은 안': 'Pasted proposal',
+  'AI 답에서 안을 읽지 못함': 'No proposal found in the AI reply',
+  'AI 답에서 고친 안을 읽지 못함': 'No revision found in the AI reply',
+  'AI 답에서 변형을 읽지 못함': 'No variations found in the AI reply',
+  'AI 답에서 검토 결과를 읽지 못함': 'No review found in the AI reply',
+  'JSON 파일이 아님': 'Not a JSON file',
+  'Livery 백업 파일이 아님': 'Not a Livery backup file',
+  '지원하지 않는 백업 버전': 'Unsupported backup version',
+  '백업 내용이 비어 있거나 깨짐': 'The backup is empty or broken',
+  '브랜드 기록이 깨짐': 'Broken brand record',
+  '색 값이 깨짐': 'Broken color value',
+  '제안 기록이 깨짐': 'Broken proposal record',
+  'AI가 그린 심볼을 브랜드 킷으로': 'AI-drawn symbols, packed into a brand kit',
+  '앱 아이콘': 'App icon',
+  '심볼 · 로고': 'Symbol and logo',
+  '한 줄': 'One line',
+  '가로 · 세로, 밝은 바탕 · 어두운 바탕': 'Horizontal and vertical, light and dark',
+  '3D 크기별 · iOS · Android': '3D sizes, iOS, Android',
+  '파비콘 · 공유 카드 · 헤더 심볼': 'Favicon, share card, header symbol',
+  '팔레트 이미지 · CSS 변수': 'Palette image, CSS variables',
+  '글꼴 이름 · 라이선스 안내': 'Font names and licenses',
+  '웹 가이드, PDF는 화면에서 인쇄': 'Web guide. Print to PDF from the screen',
+  '색 · 글꼴 · 획 값, README': 'Colors, fonts, stroke data, README',
+  '검토용 그림을 만들지 못함': 'Could not make the review images',
+  '물 주는 날을 놓치지 않는 식물 일지': 'A plant journal so you never miss watering day',
+  '물때와 조과를 한 곳에 적어 두는 낚시 수첩': 'A fishing notebook for tides and catches in one place',
+  '로고 글꼴에 없는 글자': 'Characters missing from the logo font',
+  '이름이 40자 초과. 로고와 킷에는 앞 40자만': 'Name over 40 characters. Logo and kit use the first 40',
+  '워드마크 글자가 이름과 다름': 'Wordmark text differs from the name',
+  '워드마크 글자가 16자에서 잘림': 'Wordmark text cut at 16 characters',
+  '보조색과 강조색이 같아 겹친 면이 하나로 보임': 'Secondary and accent match, so overlapping shapes read as one',
+  '로고 글꼴로 그릴 글자가 이름에 없음': 'Nothing in the name can be drawn with the logo font',
+  '심볼에 그릴 수 있는 글자가 없음': 'No drawable character in the mark',
+  '브랜드 불러오기 실패. 저장된 내용은 그대로': 'Could not load the brand. Your saved work is still here',
+  '다시 불러오기': 'Reload',
+  '로고 글꼴 불러오기 실패': 'Could not load the logo font',
+  '열 수 없는 브랜드': 'Brand that cannot be shown',
+  '삭제': 'Delete',
 }
 
-let lang: Lang = ((typeof localStorage !== 'undefined' && localStorage.getItem(KEY)) as Lang) || 'ko'
+const asLang = (v: string | null): Lang | null => (v === 'ko' || v === 'en' ? v : null)
+/** 언어를 정하는 순서: 주소의 ?lang= -> 저장값 -> 브라우저 언어(ko 면 한국어, 그 밖은 영어) */
+export const pickLang = (search: string, stored: string | null, browser: string): Lang =>
+  asLang(new URLSearchParams(search).get('lang')) ?? asLang(stored) ?? (browser.toLowerCase().startsWith('ko') ? 'ko' : 'en')
+
+// 랜딩(livery.brainchild.studio)과 앱(app.livery.brainchild.studio)은 저장소가 따로라, 고른 언어는 두 곳이 함께 읽는 쿠키에도 둠
+export const langCookie = (l: Lang, host: string): string =>
+  `livery_lang=${l}; Path=/; Max-Age=31536000; SameSite=Lax${/(^|\.)livery\.brainchild\.studio$/.test(host) ? '; Domain=livery.brainchild.studio' : ''}`
+export const cookieLang = (cookie: string): Lang | null => asLang(/(?:^|;\s*)livery_lang=(\w+)/.exec(cookie)?.[1] ?? null)
+
+// 저장소와 쿠키는 막혀 있으면 접근만으로 던짐. 그때는 이번 방문에만 적용
+function read(): Lang | null {
+  try { const c = cookieLang(document.cookie); if (c) return c } catch { /* 쿠키 막힘 */ }
+  try { return asLang(localStorage.getItem(KEY)) } catch { return null }
+}
+function keep(l: Lang) {
+  try { localStorage.setItem(KEY, l) } catch { /* 저장소 막힘 */ }
+  try { document.cookie = langCookie(l, window.location.hostname) } catch { /* 쿠키 막힘 */ }
+}
+
+function initLang(): Lang {
+  if (typeof window === 'undefined') return 'ko'
+  const url = new URL(window.location.href)
+  const saved = read()
+  const l = pickLang(url.search, saved, navigator.language)
+  const asked = asLang(url.searchParams.get('lang'))
+  // 저장값이 있으면 쿠키도 맞춰 둠(랜딩이 읽음)
+  if (!asked && saved) keep(saved)
+  if (asked) {
+    // 주소로 받은 언어는 저장하고 주소에서 뺌. 남겨 두면 새로 고칠 때 화면에서 바꾼 언어를 덮음
+    keep(asked)
+    url.searchParams.delete('lang')
+    window.history.replaceState(window.history.state, '', url)
+  }
+  document.documentElement.lang = l
+  return l
+}
+
+let lang: Lang = initLang()
 const subs = new Set<() => void>()
 
 export const getLang = (): Lang => lang
@@ -212,7 +429,8 @@ export const t = (ko: string): string =>
   lang !== 'en' ? ko : ko.startsWith(PICKED) ? `Picked: ${t(ko.slice(PICKED.length))}` : (en[ko] ?? ko)
 export function setLang(l: Lang) {
   lang = l
-  localStorage.setItem(KEY, l)
+  keep(l)
+  if (typeof document !== 'undefined') document.documentElement.lang = l
   subs.forEach((f) => f())
 }
 export function useLang(): Lang {

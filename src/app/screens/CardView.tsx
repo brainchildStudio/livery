@@ -26,27 +26,39 @@ export function CardView({ id, eb }: { id: string; eb: EngineBrand | null }) {
   const [size, setSize] = useState<CardSize>(DEFAULT_CARD_SIZE)
   const [loaded, setLoaded] = useState(false)
   const [fonts, setFonts] = useState<CardFonts | null>(null)
+  const [fontFail, setFontFail] = useState(false)
   const [guide, setGuide] = useState(false)
   const timer = useRef<number>(0)
+  const pending = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     let live = true
     setLoaded(false)
     ;(async () => {
-      const [c, bytes] = await Promise.all([getStore().then((s) => s.getCard(id)), cardFontBytes()])
+      const c = await (await getStore()).getCard(id)
       if (!live) return
       if (c) { setInfo(c.info); setSize(c.size) } else { setInfo(EMPTY_CARD); setSize(DEFAULT_CARD_SIZE) }
-      setFonts(loadCardFonts(bytes)); setLoaded(true)
+      setLoaded(true)
     })()
+    // 글꼴은 따로 읽음. 늦거나 실패해도 정보는 고칠 수 있음
+    void cardFontBytes().then((bytes) => { if (live) setFonts(loadCardFonts(bytes)) }, () => { if (live) setFontFail(true) })
     return () => { live = false }
   }, [id])
 
   // 입력이 멈추면 저장(이 기기 안에서만)
   const save = (next: { info: CardInfo; size: CardSize }) => {
+    if (!loaded) return // 저장본을 읽기 전의 빈 값으로 덮지 않음
     window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => { void getStore().then((s) => s.putCard(id, next)) }, 350)
+    pending.current = () => { pending.current = null; void getStore().then((s) => s.putCard(id, next)) }
+    timer.current = window.setTimeout(() => pending.current?.(), 350)
   }
-  useEffect(() => () => window.clearTimeout(timer.current), [])
+  // 기다리는 저장이 남은 채 화면을 떠나면 바로 저장
+  useEffect(() => {
+    const flush = () => { window.clearTimeout(timer.current); pending.current?.() }
+    const hide = () => { if (document.visibilityState === 'hidden') flush() }
+    document.addEventListener('visibilitychange', hide)
+    return () => { document.removeEventListener('visibilitychange', hide); flush() }
+  }, [])
   const editInfo = (k: keyof CardInfo, v: string) => { const n = { ...info, [k]: v }; setInfo(n); save({ info: n, size }) }
   const pickSize = (s: CardSize) => { setSize(s); save({ info, size: s }) }
 
@@ -68,7 +80,7 @@ export function CardView({ id, eb }: { id: string; eb: EngineBrand | null }) {
           <legend>{t('크기')}</legend>
           {CARD_SIZES.map((z) => (
             <label key={z.id} className={size === z.id ? 'on' : ''}>
-              <input type="radio" name="card-size" checked={size === z.id} onChange={() => pickSize(z.id)} />
+              <input type="radio" name="card-size" disabled={!loaded} checked={size === z.id} onChange={() => pickSize(z.id)} />
               <b>{z.label}</b><em>{t(z.sub)}</em>
             </label>
           ))}
@@ -85,7 +97,7 @@ export function CardView({ id, eb }: { id: string; eb: EngineBrand | null }) {
               </figure>
             ))}
           </div>
-        ) : <p className="ev-empty">{t('만드는 중')}</p>}
+        ) : <p className="ev-empty">{t(fontFail ? '로고 글꼴 불러오기 실패' : '만드는 중')}</p>}
         {!filled && loaded ? <p className="cd-hint" data-card-empty>{t('이름을 넣으면 뒷면이 채워지고 킷에 card 폴더가 들어감')}</p> : null}
         {warns.length ? <ul className="cd-warn" role="status">{warns.map((w, i) => <li key={i}>{w}</li>)}</ul> : null}
         <label className="cd-check"><input type="checkbox" checked={guide} onChange={(e) => setGuide(e.target.checked)} />{t('안전선 보기')}</label>

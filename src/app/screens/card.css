@@ -30,3 +30,12 @@
   .cd-wrap { grid-template-columns: 1fr; padding: 14px; gap: 18px; }
   .cd-preview { order: -1; }
 }
+
+@media (max-width: 860px) {
+  .cd-form input[type='text'], .cd-form input[type='tel'], .cd-form input[type='email'] { height: 44px; }
+  .cd-sizes label, .cd-check { min-height: 44px; }
+  .cd-form label, .cd-sizes legend, .cd-sizes em, .cd-note, .cd-faces figcaption { font-size: 13px; }
+  .cd-sizes b, .cd-hint, .cd-warn, .cd-check { font-size: 14px; }
+  .ev-stage.cd-stage { container-type: normal; }
+  .cd-stage .cd-wrap { padding: 14px 8px; }
+}

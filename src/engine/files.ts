@@ -24,6 +24,8 @@ export function kitPaths(withCard = false): string[] {
   ]
 }
 export const kitRoot = (b: Brand) => `${b.slug}-brand-kit`
+/** zip 안 폴더 이름. macOS 의 unzip 은 ASCII 밖 경로를 풀지 못해, 한글 이름은 zip 파일 이름에만 남김 */
+export const kitFolder = (b: Brand) => (/^[!-~]+$/.test(b.slug) ? kitRoot(b) : 'brand-kit')
 
 export function paletteJSON(b: Brand): string {
   const c = b.colors
@@ -82,7 +84,7 @@ export function brandJSON(b: Brand, card?: CardSize): string {
   }, null, 2) + '\n'
 }
 
-export function readme(b: Brand, withCard = false): string {
+export function readme(b: Brand, withCard = false, nameFont: 'Geist' | 'Pretendard' = 'Geist'): string {
   return `${b.name} 브랜드 킷
 ${b.line}
 
@@ -93,11 +95,11 @@ ${b.line}
 - web/       파비콘, apple-touch-icon, 공유 카드(OG) 1200x630, 헤더 마크
 - color/     팔레트 JSON·CSS·PNG
 - type/      글꼴 이름과 라이선스 주소. 글꼴 파일은 넣지 않음
-- guide/     brand-guide.html(웹), brand-guide.pdf
+- guide/     brand-guide.html(웹). PDF 는 브라우저의 인쇄에서 저장
 ${withCard ? '- card/      명함 앞·뒤 PNG(재단 크기 300dpi), card-print.pdf(앞·뒤 2쪽, 재단 여백 3mm, 재단선 표시). 화면 색(RGB) 그대로라 인쇄 색이 조금 다를 수 있음\n' : ''}- brand.json AI 도구용 브랜드 정의. Claude Code·Cursor 프로젝트에 넣어 두면 이후 화면이 브랜드를 따름
 
 쓸 때
-- 로고 SVG 의 글자는 Geist로 그려짐. 글꼴이 없는 환경에서는 같은 폴더의 PNG 사용
+- 로고 SVG 의 글자는 ${nameFont} 윤곽선. 글꼴이 없는 환경에서도 같은 모양
 - 파비콘은 web/favicon.svg를 먼저 쓰고, 오래된 브라우저용으로 favicon-32.png 추가
 - 심볼은 늘이거나 색을 바꾸거나 그림자를 얹지 않음. 자세한 내용은 guide/brand-guide.html
 

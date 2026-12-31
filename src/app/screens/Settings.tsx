@@ -52,7 +52,7 @@ export function SettingsScreen() {
     try {
       const r = await importBackup(await getStore(), parseBackup(await f.text()))
       setMsg(`${t('브랜드')} ${r.brands}${t('개 가져옴')}`); await countBrands()
-    } catch (e) { setMsg(e instanceof Error ? e.message : String(e)) }
+    } catch (e) { setMsg(t(e instanceof Error ? e.message : String(e))) }
     if (file.current) file.current.value = ''
   }
   const clear = async () => { await (await getStore()).clearAll(); setConfirmClear(false); setMsg(t('이 기기 데이터 지움')); await countBrands() }
@@ -106,7 +106,7 @@ export function SettingsScreen() {
               </dl>
             ) : null}
             {fake ? <p className="st2-note">{t('켜짐 (개발용 가짜 AI)')}</p> : null}
-            {state === 'error' && status.state === 'error' ? <p className="st2-err">{status.message}</p> : null}
+            {state === 'error' && status.state === 'error' ? <p className="st2-err">{t(status.message)}</p> : null}
             {state === 'none' ? <p className="st2-err">{t('켜짐. 설치된 Claude Code, Codex 없음')}</p> : null}
 
             {state !== 'on' ? (
@@ -115,7 +115,8 @@ export function SettingsScreen() {
               <details className="st2-reopen">
                 <summary>{L('다시 여는 법', 'How to start it again')}</summary>
                 <Copy text={BRIDGE_COMMAND} />
-                <p className="st2-note">{t('터미널에서 실행한 채로 두기. 개발 중이면')} <code>{BRIDGE_COMMAND_DEV}</code></p>
+                <p className="st2-note">{t('터미널에서 실행한 채로 두기')}</p>
+                {import.meta.env.DEV ? <p className="st2-note">{L('개발 중이면', 'When developing:')} <code>{BRIDGE_COMMAND_DEV}</code></p> : null}
                 <TokenField />
               </details>
             )}

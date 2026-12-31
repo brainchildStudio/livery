@@ -26,7 +26,9 @@ export function TokenField() {
   return (
     <label className="st2-field">
       <span>{lang === 'en' ? 'Connection code' : '연결 코드'}</span>
-      <input type="password" autoComplete="off" spellCheck={false} value={v} placeholder={lang === 'en' ? 'Paste the code from the bridge window' : '브리지 창에 나온 코드 붙여 넣기'} onChange={(e) => { setV(e.target.value); setToken(e.target.value) }} />
+      <input type="password" autoComplete="off" spellCheck={false} value={v} placeholder={lang === 'en' ? 'Paste the code from the bridge window' : '브리지 창에 나온 코드 붙여 넣기'} // 타이핑하는 글자마다 브리지에 묻지 않게, 다 들어온 코드(32자)나 지운 값만 바로 저장. 그 밖에는 칸을 벗어나거나 Enter
+        onChange={(e) => { const x = e.target.value; setV(x); if (!x || /^\s*[0-9a-f]{32}\s*$/i.test(x)) setToken(x) }}
+        onBlur={() => { if (v.trim() !== getToken()) setToken(v) }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }} />
     </label>
   )
 }
@@ -46,7 +48,7 @@ export function ConnectGuide() {
         <li><b>4</b>{L('실행한 채로 두면 6초 안에 연결', 'Leave it running. Connects within 6 seconds')}</li>
       </ol>
       <TokenField />
-      <p className="st2-note">{L('개발 중이면', 'When developing:')} <code>{BRIDGE_COMMAND_DEV}</code></p>
+      {import.meta.env.DEV ? <p className="st2-note">{L('개발 중이면', 'When developing:')} <code>{BRIDGE_COMMAND_DEV}</code></p> : null}
     </div>
   )
 }

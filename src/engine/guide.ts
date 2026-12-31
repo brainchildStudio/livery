@@ -50,7 +50,7 @@ body{background:#0b0a09;color:#f4f1ec;font-family:'Pretendard',system-ui,sans-se
 .sec{width:1200px;height:800px;margin:0 auto;padding:60px 80px 0;background:var(--d);position:relative;overflow:hidden;break-after:page;border-bottom:1px solid #2a2623;display:flex;flex-direction:column}
 .main{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:28px;min-height:0}
 .k{font:500 16px 'Geist Mono',monospace;letter-spacing:.08em;color:var(--p);margin-bottom:18px}
-h1{font:620 128px/1 'Geist',sans-serif;letter-spacing:-.04em}
+h1{font:620 128px/1 'Geist','Pretendard',sans-serif;letter-spacing:-.04em}
 h2{font:600 46px/1.15 'Geist','Pretendard',sans-serif;letter-spacing:-.03em;margin-bottom:32px}
 .line{font-size:34px;line-height:1.4;color:#d4cec6;margin-top:30px;max-width:540px;letter-spacing:-.015em}
 .pg{height:64px;border-top:1px solid #2a2623;display:flex;justify-content:space-between;align-items:center;font:500 14px 'Geist Mono',monospace;color:#9a948c;letter-spacing:.06em;flex:none}

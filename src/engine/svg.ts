@@ -1,7 +1,7 @@
 // 로고 짝(lockup)과 웹 파일용 SVG. 글자는 윤곽선(outline.ts)으로 받아 path 로 넣음
 import type { Brand } from './brand.ts'
 import { DARK, accentOf, onColor } from './brand.ts'
-import { clampText, graphemes, inkOf } from './glyph.ts'
+import { clampText, drawableText, fontFor, graphemes, inkOf } from './glyph.ts'
 import type { MarkSrc } from './mark.ts'
 import { markSVG } from './mark-svg.ts'
 import type { Outline } from './outline.ts'
@@ -38,7 +38,7 @@ export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 /** 워드마크는 이름 글자가 마크 자체라 로고 짝에서 이름을 또 붙이지 않음. 이름 윤곽선 한 줄만 */
 export function wordmarkLockup(b: Brand): { svg: string; w: number; h: number } {
   if (b.mark.kind !== 'wordmark') throw new Error('워드마크가 아님')
-  const ink = inkOf(b.mark), [x0, y0, x1, y1] = ink.box, pad = 6, d = ink.paths[0].d
+  const ink = inkOf(b.mark), [x0, y0, x1, y1] = ink.box, pad = 6, d = ink.paths[0]?.d ?? ''
   const w = r1(x1 - x0 + 2 * pad), h = r1(y1 - y0 + 2 * pad)
   return { w, h, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${r1(x0 - pad)} ${r1(y0 - pad)} ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(b.name)}"><path d="${d}" fill="${esc(b.colors.primary)}"/></svg>` }
 }
@@ -58,7 +58,8 @@ export const symbolMono = (b: Brand, c: string) => markSVG(b.mark, { color: c })
 /** 엠블럼·워드마크는 작게 쓰면 안 읽혀서 첫 글자 모노그램으로 바꿔 그림(LOGO-CARD 10절 2번) */
 export function faviconMark(m: MarkSrc): MarkSrc {
   if (m.kind !== 'emblem' && m.kind !== 'wordmark') return m
-  return { kind: 'monogram', text: graphemes(clampText(m.kind, m.text).trim())[0] ?? '', font: m.font }
+  const text = clampText(m.kind, m.text), font = fontFor(text, m.font) // 읽어 둔 글꼴은 글 전체 기준
+  return { kind: 'monogram', text: graphemes(drawableText(text, m.font))[0] ?? '', font }
 }
 export const faviconSVG = (b: Brand) =>
   markSVG(faviconMark(b.mark), { ...markColors(b, true), bg: DARK, bgRadius: 0.2, fit: 0.84, pad: 0, width: 7.6, gid: 'fv' }) // 작게 쓰이므로 선을 굵게

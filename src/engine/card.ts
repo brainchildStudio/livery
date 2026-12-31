@@ -1,7 +1,7 @@
 // 명함 앞뒤 배치와 SVG. 앞(주색 바탕·마크·이름)·뒤(바탕색·사람 정보·작은 마크) 구성과 글자 맞추기.
 // 캔버스 대신 mm 단위 SVG 한 길로 그림(글자는 윤곽선이라 글꼴이 없어도 같게 보임)
 // 단위는 모두 mm. 좌표 원점은 재단선 안쪽 왼쪽 위, 재단 여백은 음수 쪽으로 번짐
-import { contrast, onColor, type Brand } from './brand.ts'
+import { accentOf, contrast, onColor, type Brand } from './brand.ts'
 import { boxOfD, fontFor, graphemes } from './glyph.ts'
 import { markSVG } from './mark-svg.ts'
 import { parse, type Font } from './ot.ts'
@@ -72,6 +72,7 @@ function setText(fonts: CardFonts, text: string, o: TextOpts): Extract<CardItem,
   if (!s) return null
   const f = fonts[fontFor(s, 'geist')][o.weight]
   const ol = outlineFont(f, s, 100, -100 * (o.weight === 'bold' ? 0.015 : 0))
+  if (!ol.d) return null // 글꼴에 있는 글자가 없음
   const perPt = (ol.width * MM_PT) / 100 // pt 1 당 가로 mm
   let pt = o.pt, overflow = false
   if (perPt * pt > o.maxW) { pt = Math.floor((o.maxW / perPt) * 10) / 10; if (pt < MIN_PT) { pt = MIN_PT; overflow = true } }
@@ -83,8 +84,8 @@ function setText(fonts: CardFonts, text: string, o: TextOpts): Extract<CardItem,
 const textW = (t: Extract<CardItem, { kind: 'text' }>) => t.bbox[2] - t.bbox[0]
 
 /** 마크 SVG 를 (x,y) size 정사각에 놓는 조각 */
-function markItem(b: Brand, x: number, y: number, size: number, color: string, accent: string, gid: string): CardItem {
-  const svg = markSVG(b.mark, { color, accent, gid }).replace('<svg ', `<svg x="${r2(x)}" y="${r2(y)}" width="${r2(size)}" height="${r2(size)}" `)
+function markItem(b: Brand, x: number, y: number, size: number, color: string, accent: string, tone: string, gid: string): CardItem {
+  const svg = markSVG(b.mark, { color, accent, tone, gid }).replace('<svg ', `<svg x="${r2(x)}" y="${r2(y)}" width="${r2(size)}" height="${r2(size)}" `)
   return { kind: 'mark', svg, bbox: [x, y, x + size, y + size] }
 }
 
@@ -111,16 +112,16 @@ export function layoutCard(b: Brand, side: 'front' | 'back', size: CardSize, inf
     bg = gradient(b, 'front')
     const fg = onColor(c.primary)
     if (contrast(c.primary, fg) < 3) warnings.push('앞면 글자 대비 부족, 주색을 더 밝게 또는 어둡게')
-    if (b.mark.kind === 'wordmark') add(markItem(b, (W - 36) / 2, (H - 36) / 2, 36, fg, fg, 'cf'))
+    if (b.mark.kind === 'wordmark') add(markItem(b, (W - 36) / 2, (H - 36) / 2, 36, fg, fg, fg, 'cf'))
     else {
       const M = 17, gap = 5, cap = 3.6, top = (H - (M + gap + cap)) / 2
-      add(markItem(b, (W - M) / 2, top, M, fg, fg, 'cf'))
+      add(markItem(b, (W - M) / 2, top, M, fg, fg, fg, 'cf'))
       add(setText(fonts, b.name, { weight: 'bold', pt: 14, maxW: W - 2 * s, align: 'middle', x: W / 2, y: top + M + gap + cap, fill: fg, role: 'brand' }))
     }
   } else {
     bg = { fill: c.paper, defs: '' }
     const M = 9
-    add(markItem(b, x1 - M, y0, M, c.primary, c.secondary, 'cb'))
+    add(markItem(b, x1 - M, y0, M, c.primary, c.secondary, accentOf(c), 'cb'))
     add({ kind: 'rect', bbox: [x0, y0 + 0.5, x0 + 7, y0 + 1.4], fill: c.secondary })
     const nameY = y0 + 7.4
     add(setText(fonts, info.name, { weight: 'bold', pt: 14, maxW: x1 - x0 - M - 3, align: 'start', x: x0, y: nameY, fill: c.ink, role: 'name' }))
